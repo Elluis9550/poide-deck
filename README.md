@@ -1,9 +1,5 @@
 <div align="center">
-  <img src="assets/branding/banner.jpg"
-
-       alt="POIDE Deck"
-
-       width="100%">
+  <img src="assets/branding/banner.jpg" alt="POIDE Deck" width="100%">
 
   <br>
   <img src="https://img.shields.io/badge/Firmware-v0.4-C27850?style=for-the-badge">
