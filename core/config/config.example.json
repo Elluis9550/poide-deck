@@ -1,0 +1,57 @@
+
+{
+    "schema_version": 1,
+    "name": "POIDE Deck Example",
+    "bindings": [
+        {
+            "action_id": 1,
+            "action_type": "application.launch",
+            "parameters": {
+                "path": "notepad.exe",
+                "args": []
+            }
+        },
+        {
+            "action_id": 2,
+            "action_type": "keyboard.hotkey",
+            "parameters": {
+                "keys": ["ctrl", "c"]
+            }
+        },
+        {
+            "action_id": 3,
+            "action_type": "keyboard.hotkey",
+            "parameters": {
+                "keys": ["ctrl", "v"]
+            }
+        },
+        {
+            "action_id": 4,
+            "action_type": "browser.open",
+            "parameters": {
+                "url": "https://github.com/Elluis9550/poide-deck"
+            }
+        },
+        {
+            "action_id": 5,
+            "action_type": "keyboard.press",
+            "parameters": {
+                "key": "volumedown"
+            }
+        },
+        {
+            "action_id": 6,
+            "action_type": "keyboard.press",
+            "parameters": {
+                "key": "volumeup"
+            }
+        },
+        {
+            "action_id": 90,
+            "action_type": "debug.log",
+            "parameters": {
+                "message": "POIDE Deck is alive!"
+            }
+        }
+    ]
+}

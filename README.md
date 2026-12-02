@@ -1,11 +1,20 @@
+
 <div align="center">
-  <img src="assets/branding/banner.jpg" alt="POIDE Deck" width="100%">
+  <img src="assets/branding/banner.jpg"
+       alt="POIDE Deck"
+       width="100%">
 
   <br>
+
   <img src="https://img.shields.io/badge/Firmware-v0.4-C27850?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Core-v0.1.0-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Hardware-ESP32-C38B68?style=for-the-badge&logo=espressif&logoColor=white">
+  <img src="https://img.shields.io/badge/Python-3.11-E5BA99?style=for-the-badge&logo=python&logoColor=white">
+  <img src="https://img.shields.io/badge/Platform-Windows_11-C27850?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Tests-680_Passed-2E7D32?style=for-the-badge">
   <img src="https://img.shields.io/badge/License-MIT-E5BA99?style=for-the-badge">
   <img src="https://img.shields.io/badge/Status-In_Development-C27850?style=for-the-badge">
+
   <p>
     <strong>English</strong> |
     <a href="README.es.md">Español</a>
@@ -19,7 +28,8 @@
 <img align="right" src="assets/mascot/welcome.png" width="180" alt="POIDE mascot welcoming you">
 
 **POIDE Deck** is an open-source, ESP32-based programmable
-macro controller built from recycled hardware.
+macro controller built from recycled hardware and powered
+by a modular desktop automation engine.
 
 The project explores how affordable electronic components
 and open-source software can transform everyday physical
@@ -28,6 +38,18 @@ interactions into customizable digital automation.
 Born as an experimental cardboard prototype, POIDE Deck
 aims to provide an accessible and extensible alternative
 to commercial macro controllers.
+
+The project currently combines three complementary components:
+
+- **POIDE Deck Hardware:** the physical input controller.
+- **POIDE Deck Core:** the desktop automation and action
+  execution engine.
+- **POIDE Deck Studio:** the planned graphical configuration
+  interface.
+
+The hardware, firmware and desktop core are currently
+functional. POIDE Deck Studio remains under development
+as a future project phase.
 
 <br clear="all">
 
@@ -56,7 +78,7 @@ to commercial macro controllers.
   </tr>
 </table>
 
-### Currently implemented
+### Hardware and firmware
 
 - ESP32-based hardware controller.
 - Eight recycled mechanical switches.
@@ -64,18 +86,53 @@ to commercial macro controllers.
 - Fifteen selectable pages.
 - Four-bit binary page indication.
 - Independent software debouncing.
+- Circular page navigation.
 - USB serial communication.
 - Ninety unique action identifiers.
 
-### Planned software features
+### Desktop automation
 
-- Customizable action assignments.
-- Built-in keyboard shortcuts.
-- Default browser launcher.
-- Visual Studio Code launcher.
-- Application launching.
-- Persistent local configuration.
-- POIDE Deck Studio desktop interface.
+- Modular Python desktop core.
+- Automatic detection of supported USB serial candidates.
+- Manual and interactive serial port selection.
+- Non-blocking serial communication.
+- Structured event parsing and validation.
+- Extensible action execution engine.
+- Individual keyboard presses.
+- Multi-key keyboard shortcuts.
+- Configurable application launching.
+- HTTP and HTTPS website launching.
+- Diagnostic logging actions.
+- Persistent JSON configuration.
+- Command-line interface.
+- Independent demonstration modes.
+- Controlled application shutdown.
+
+### Configuration and reliability
+
+- Up to 90 configurable action assignments.
+- Partial and empty configurations supported.
+- Versioned JSON configuration format.
+- Structural and functional configuration validation.
+- Duplicate identifier and JSON key rejection.
+- All-or-nothing replacement of active action bindings.
+- Atomic file replacement when saving configurations.
+- Defensive copying of action parameters.
+- Structured action execution results.
+- Error handling and diagnostic logging.
+- Automated unit and integration testing.
+- Physical hardware acceptance testing.
+
+### Planned features
+
+- POIDE Deck Studio graphical desktop interface.
+- Visual action assignment.
+- Graphical page and button management.
+- Interactive device connection management.
+- Configuration import and export through Studio.
+- User profile management.
+- Desktop application packaging and distribution.
+- Additional built-in actions.
 
 ---
 
@@ -84,14 +141,14 @@ to commercial macro controllers.
 <img align="right" src="assets/mascot/engineer.png" width="200" alt="POIDE hardware engineer">
 
 POIDE Deck started as an experiment in hardware recycling,
-
 electronics and programmable automation.
 
 The first functional prototype, known as the **Cardboard Edition**,
-
 was assembled using recovered mechanical keyboard switches,
-
 an ESP32 development board and a handmade cardboard enclosure.
+
+The original hardware remains compatible with POIDE Deck Core
+without requiring changes to its firmware or physical design.
 
 ### Hardware components
 
@@ -105,14 +162,16 @@ an ESP32 development board and a handmade cardboard enclosure.
 | Cardboard enclosure | 1 |
 
 <br clear="all">
+
 <div align="center">
-  <img src="docs/images/cardboard-edition.jpg" width="65%" alt="Prototipo POIDE Deck Cardboard Edition">
+  <img src="docs/images/cardboard-edition.jpg"
+       width="65%"
+       alt="POIDE Deck Cardboard Edition prototype">
+
   <p><em>POIDE Deck v0.4 — Cardboard Edition</em></p>
 </div>
 
-
 For wiring diagrams and GPIO assignments, see the
-
 [Hardware Documentation](docs/hardware.md).
 
 ---
@@ -124,7 +183,6 @@ as a four-bit binary number, eliminating the need for
 a dedicated display.
 
 Two mechanical switches allow users to navigate between
-
 15 available pages.
 
 | Page | LED 8 | LED 4 | LED 2 | LED 1 | Binary |
@@ -162,9 +220,24 @@ This provides a total of:
 
 **15 pages × 6 buttons = 90 unique action slots.**
 
+| Page | Available action identifiers |
+| :---: | :---: |
+| 1 | 01–06 |
+| 2 | 07–12 |
+| 3 | 13–18 |
+| ... | ... |
+| 14 | 79–84 |
+| 15 | 85–90 |
+
 Navigation is circular: moving forward from page 15
 returns to page 1, and moving backward from page 1
 returns to page 15.
+
+Each action identifier can be associated with a different
+software behavior through the desktop configuration.
+
+Changing an action assignment does not require reflashing
+the ESP32.
 
 ---
 
@@ -176,12 +249,18 @@ POIDE Deck follows a modular architecture that separates
 physical input detection from software action execution.
 
 The ESP32 is responsible for detecting button presses,
-
 managing navigation pages and transmitting action identifiers
 through a USB serial connection.
 
-The planned desktop software will interpret these events
-and execute the actions assigned by the user.
+POIDE Deck Core receives these messages, interprets them
+as structured events, validates their contents and executes
+the actions assigned by the user.
+
+The device does not need to know which applications,
+keyboard shortcuts or websites are configured.
+
+All software action assignments are managed by the host
+computer.
 
 <br clear="all">
 
@@ -190,14 +269,42 @@ and execute the actions assigned by the user.
 ```mermaid
 flowchart TD
     A[POIDE Deck Hardware] --> B[USB Serial]
-    B --> C[POIDE Deck Core]
-    C --> D[Action Engine]
-    D --> E[Application Launcher]
-    D --> F[Keyboard Shortcuts]
-    D --> G[Browser Launcher]
-    H[POIDE Deck Studio] --> I[Local Configuration]
-    I --> D
+
+    subgraph Core["POIDE Deck Core v0.1.0"]
+        B --> C[SerialManager]
+        C --> D[EventParser]
+        D --> E[PoideCore]
+        E --> F[ActionEngine]
+
+        G[JSON Configuration] --> H[ConfigManager]
+        H --> E
+
+        F --> I[Diagnostic Logging]
+        F --> J[Keyboard Press]
+        F --> K[Keyboard Hotkey]
+        F --> L[Application Launcher]
+        F --> M[Browser Launcher]
+    end
+
+    J --> N[Host Operating System]
+    K --> N
+    L --> N
+    M --> N
+
+    O[POIDE Deck Studio - Planned] -.-> G
 ```
+
+### Architectural principles
+
+- Separation of hardware and software responsibilities.
+- Modular monolithic desktop architecture.
+- Independent firmware and software versioning.
+- Structured event representation.
+- Explicit registration of executable action types.
+- Separation of configuration validation and action execution.
+- Independent configuration persistence.
+- Extensibility through a common action contract.
+- Testable components with simulated external dependencies.
 
 ### Technology stack
 
@@ -206,25 +313,74 @@ flowchart TD
 | Hardware | ESP32 | Implemented |
 | Firmware | C++ / Arduino | Implemented |
 | Communication | USB Serial | Implemented |
-| Desktop core | Python | Planned |
-| Configuration | JSON | Planned |
+| Desktop core | Python | Implemented |
+| Serial communication | PySerial | Implemented |
+| Event parsing | Python / Regular expressions | Implemented |
+| Keyboard automation | PyAutoGUI | Implemented |
+| Application launching | Python subprocess | Implemented |
+| Browser launching | Python webbrowser | Implemented |
+| Configuration | JSON | Implemented |
+| Automated testing | pytest / unittest.mock | Implemented |
 | Desktop interface | POIDE Deck Studio | Planned |
+| Distribution | Desktop application packaging | Planned |
 
-### Planned built-in actions
+### Platform support
 
-| Action | Description |
+| Platform | Status |
 | :--- | :--- |
-| Open VS Code | Launch Visual Studio Code |
-| Open Browser | Launch the default web browser |
-| Copy | Execute Ctrl + C |
-| Paste | Execute Ctrl + V |
-| Cut | Execute Ctrl + X |
-| Undo | Execute Ctrl + Z |
-| Open Application | Launch a configured application |
-| Open URL | Open a configured website |
+| Windows 11 | Developed and validated |
+| Linux | Not validated; future complementary work |
+| macOS | Not validated |
 
-The architecture is designed to allow users to customize
-action assignments without modifying or reflashing the firmware.
+POIDE Deck Core was developed and tested using Python 3.11.9
+on Windows 11.
+
+Compatibility with other Python versions and operating
+systems has not been formally established.
+
+---
+
+## Built-in Actions
+
+POIDE Deck Core currently provides five registered action types.
+
+| Action type | Description |
+| :--- | :--- |
+| `debug.log` | Write a diagnostic message to the application log |
+| `keyboard.press` | Execute an individual keyboard key |
+| `keyboard.hotkey` | Execute a combination of keyboard keys |
+| `application.launch` | Launch a configured Windows executable |
+| `browser.open` | Open an HTTP or HTTPS URL using the system browser |
+
+These action types can be reused across the 90 available
+action slots with different parameters.
+
+### Example use cases
+
+| Use case | Action type | Example parameters |
+| :--- | :--- | :--- |
+| Copy | `keyboard.hotkey` | `{"keys": ["ctrl", "c"]}` |
+| Paste | `keyboard.hotkey` | `{"keys": ["ctrl", "v"]}` |
+| Cut | `keyboard.hotkey` | `{"keys": ["ctrl", "x"]}` |
+| Undo | `keyboard.hotkey` | `{"keys": ["ctrl", "z"]}` |
+| Show desktop | `keyboard.hotkey` | `{"keys": ["win", "d"]}` |
+| Volume up | `keyboard.press` | `{"key": "volumeup"}` |
+| Volume down | `keyboard.press` | `{"key": "volumedown"}` |
+| Open Notepad | `application.launch` | `{"path": "notepad.exe"}` |
+| Open VS Code | `application.launch` | `{"path": "Code.exe"}` |
+| Open GitHub | `browser.open` | `{"url": "https://github.com"}` |
+| Diagnostic message | `debug.log` | `{"message": "POIDE Deck is alive!"}` |
+
+Application launching requires the executable to be installed
+and resolvable by the system, or configured using a valid
+absolute executable path.
+
+Keyboard actions interact with the currently focused
+application and may depend on the operating system,
+keyboard layout and application context.
+
+Users can configure their own action assignments without
+modifying the Python source code or the ESP32 firmware.
 
 ---
 
@@ -232,24 +388,38 @@ action assignments without modifying or reflashing the firmware.
 
 <img align="right" src="assets/mascot/deck-user.png" width="200" alt="POIDE mascot using the Deck">
 
-The current version of POIDE Deck provides a functional
-hardware prototype and firmware.
+POIDE Deck currently provides a functional hardware
+prototype, ESP32 firmware and a configurable desktop
+automation engine.
 
-Desktop automation software is currently under development.
+The desktop core is distributed as Python source code
+during the current development stage.
+
+A standalone graphical application and installer are
+planned for future phases.
 
 ### Prerequisites
 
+**Hardware:**
+
 - ESP32 development board.
-- Arduino IDE.
-- ESP32 board support package.
 - USB data cable.
 - Hardware assembled according to the documentation.
+- Arduino IDE and ESP32 board support package if firmware
+  installation is required.
+
+**Desktop software:**
+
+- Windows 11.
+- Python 3.11, with Python 3.11.9 as the validated version.
+- Git.
+- Appropriate USB serial drivers.
 
 <br clear="all">
 
 ### 1. Clone the repository
 
-```bash
+```powershell
 git clone https://github.com/Elluis9550/poide-deck.git
 cd poide-deck
 ```
@@ -257,8 +427,10 @@ cd poide-deck
 ### 2. Assemble the hardware
 
 Follow the wiring instructions available in the
-
 [Hardware Documentation](docs/hardware.md).
+
+If you already have a functional POIDE Deck v0.4 device,
+you can continue to the desktop software installation.
 
 ### 3. Upload the firmware
 
@@ -269,7 +441,6 @@ firmware/poide_deck/poide_deck.ino
 ```
 
 Select the appropriate ESP32 board and serial port,
-
 then upload the firmware.
 
 ### 4. Test the device
@@ -292,9 +463,237 @@ Example output:
 Use the navigation buttons to change pages and verify
 that the LED indicators update accordingly.
 
-For additional information, see the
+Close the Serial Monitor before starting POIDE Deck Core
+to avoid serial port access conflicts.
 
+For additional information, see the
 [Firmware Documentation](docs/firmware.md).
+
+### 5. Install POIDE Deck Core
+
+From the repository root:
+
+```powershell
+cd core
+
+python -m venv .venv
+
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+
+python -m pip install -r requirements.txt
+```
+
+The desktop core uses the following external dependencies:
+
+- PySerial.
+- PyAutoGUI.
+
+### 6. Connect and test POIDE Deck
+
+Connect the ESP32 using a USB data cable.
+
+Run the diagnostic demonstration:
+
+```powershell
+python main.py --demo
+```
+
+The application automatically searches for supported
+USB serial candidates.
+
+If necessary, specify the port manually:
+
+```powershell
+python main.py --demo --port COM5
+```
+
+Replace `COM5` with the serial port assigned to your device.
+
+Press the first action button on page 1 to execute
+the demonstration action.
+
+Example application output:
+
+```text
+[INFO] [DEBUG ACTION] Hello from POIDE Deck!
+[INFO] [EXECUTION] ID: 01 | SUCCESS | debug.log
+```
+
+Press `Ctrl+C` in the terminal to stop Core.
+
+### 7. Create a personal configuration
+
+POIDE Deck includes a public configuration template.
+
+From the `core/` directory:
+
+```powershell
+if (-not (Test-Path .\config\config.json)) {
+    Copy-Item .\config\config.example.json .\config\config.json
+}
+```
+
+This command creates a personal configuration without
+overwriting an existing one.
+
+Start POIDE Deck Core:
+
+```powershell
+python main.py
+```
+
+Core automatically loads `config/config.json` when it exists.
+
+If the file does not exist, Core starts without configured
+action assignments.
+
+### 8. Explore the example configuration
+
+You can also load the public template directly:
+
+```powershell
+python main.py --config config/config.example.json
+```
+
+The template provides the following action assignments:
+
+| Page | Switch | Action ID | Behavior |
+| :---: | :---: | :---: | :--- |
+| 1 | SW1 | 01 | Open Notepad |
+| 1 | SW2 | 02 | Copy |
+| 1 | SW3 | 03 | Paste |
+| 1 | SW4 | 04 | Open the POIDE Deck repository |
+| 1 | SW5 | 05 | Decrease volume |
+| 1 | SW6 | 06 | Increase volume |
+| 15 | SW6 | 90 | Diagnostic logging |
+
+The remaining 83 action slots are unassigned.
+
+For additional instructions, see:
+
+- [Getting Started Guide](docs/getting-started.md).
+- [POIDE Deck Core Documentation](core/README.md).
+- [Serial Protocol Documentation](docs/serial-protocol.md).
+
+---
+
+## Persistent JSON Configuration
+
+POIDE Deck Core separates action assignments from
+the application source code.
+
+Configurations are stored as JSON documents using
+a versioned schema.
+
+### Example configuration
+
+```json
+{
+    "schema_version": 1,
+    "name": "My POIDE Workspace",
+    "bindings": [
+        {
+            "action_id": 1,
+            "action_type": "keyboard.hotkey",
+            "parameters": {
+                "keys": ["ctrl", "c"]
+            }
+        },
+        {
+            "action_id": 2,
+            "action_type": "keyboard.hotkey",
+            "parameters": {
+                "keys": ["ctrl", "v"]
+            }
+        },
+        {
+            "action_id": 3,
+            "action_type": "application.launch",
+            "parameters": {
+                "path": "notepad.exe",
+                "args": []
+            }
+        },
+        {
+            "action_id": 4,
+            "action_type": "browser.open",
+            "parameters": {
+                "url": "https://github.com"
+            }
+        }
+    ]
+}
+```
+
+### Configuration files
+
+| File | Purpose |
+| :--- | :--- |
+| `core/config/config.example.json` | Public configuration template |
+| `core/config/config.json` | Personal local configuration |
+
+The personal configuration is excluded from Git through
+the repository's `.gitignore` rules.
+
+Users can also create and load separate configuration files.
+
+### Configuration behavior
+
+- The current schema version is `1`.
+- Action identifiers must be integers between 1 and 90.
+- Each identifier can have only one assignment.
+- Empty and partial configurations are supported.
+- Action types must be registered in the execution engine.
+- Action parameters must pass structural and functional validation.
+- Invalid configurations are rejected before serial communication starts.
+- Actions are not executed when a configuration is loaded.
+- Configuration changes require restarting Core or explicitly
+  loading the configuration through its Python interface.
+
+POIDE Deck Core includes an atomic configuration-saving
+mechanism for programmatic use.
+
+During the current phase, users edit their configurations
+manually. A graphical configuration editor is planned
+for POIDE Deck Studio.
+
+> **Security note:** Only load configurations that you
+> created or reviewed. A valid configuration can launch
+> applications, open websites and send keyboard input
+> to the host operating system. Configuration validation
+> does not constitute a security sandbox.
+
+---
+
+## Command-Line Interface
+
+POIDE Deck Core currently operates through a
+command-line interface.
+
+All commands below are executed from the `core/` directory.
+
+| Command | Description |
+| :--- | :--- |
+| `python main.py` | Load the default configuration |
+| `python main.py --config PATH` | Load a custom configuration |
+| `python main.py --port COM5` | Manually select a serial port |
+| `python main.py --demo` | Run the diagnostic demonstration |
+| `python main.py --demo-keyboard` | Run the keyboard demonstration |
+| `python main.py --demo-launcher` | Run the application and browser demonstration |
+| `python main.py --help` | Display available arguments |
+
+Custom configurations and demonstration modes are
+mutually exclusive.
+
+The `--port` argument can be combined with any of
+these execution modes.
+
+Demonstration modes ignore the default configuration
+and use temporary action assignments.
+
+To stop the application, press `Ctrl+C` in its terminal.
 
 ---
 
@@ -305,16 +704,45 @@ poide-deck/
 ├── assets/
 │   ├── branding/
 │   └── mascot/
+├── core/
+│   ├── config/
+│   │   └── config.example.json
+│   ├── poide_core/
+│   │   ├── actions/
+│   │   │   ├── __init__.py
+│   │   │   ├── base.py
+│   │   │   ├── debug.py
+│   │   │   ├── keyboard.py
+│   │   │   └── launcher.py
+│   │   ├── __init__.py
+│   │   ├── action_engine.py
+│   │   ├── action_models.py
+│   │   ├── config_manager.py
+│   │   ├── config_models.py
+│   │   ├── core.py
+│   │   ├── event_parser.py
+│   │   ├── events.py
+│   │   └── serial_manager.py
+│   ├── tests/
+│   ├── main.py
+│   ├── README.md
+│   ├── requirements.txt
+│   └── requirements-dev.txt
 ├── docs/
 │   ├── images/
 │   ├── firmware.md
-│   └── hardware.md
+│   ├── getting-started.md
+│   ├── hardware.md
+│   └── serial-protocol.md
 ├── firmware/
 │   └── poide_deck/
 │       └── poide_deck.ino
 ├── .gitignore
+├── AI-USAGE.md
+├── BRANDING.md
 ├── CHANGELOG.md
 ├── LICENSE
+├── LICENSING.md
 ├── README.md
 └── README.es.md
 ```
@@ -323,12 +751,117 @@ poide-deck/
 | :--- | :--- |
 | `assets/branding/` | Official project visual identity |
 | `assets/mascot/` | POIDE mascot illustrations |
+| `core/` | Desktop automation software |
+| `core/config/` | Local configuration files and public template |
+| `core/poide_core/` | Desktop core implementation |
+| `core/poide_core/actions/` | Built-in action implementations |
+| `core/tests/` | Automated unit and integration tests |
 | `docs/` | Technical documentation |
 | `docs/images/` | Hardware photographs and visual references |
 | `firmware/` | ESP32 firmware source code |
 
-The repository structure will evolve as the desktop
-software and additional features are implemented.
+Local virtual environments, Python caches, test caches and
+the default personal configuration are excluded from the
+public repository.
+
+The repository structure will continue to evolve as
+POIDE Deck Studio and additional features are implemented.
+
+---
+
+## Testing & Validation
+
+POIDE Deck follows an incremental development process
+supported by manual verification, automated testing and
+physical hardware acceptance testing.
+
+Each desktop core milestone was implemented and validated
+before proceeding to the next development stage.
+
+### Automated test suite
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <h1>680</h1>
+      Automated tests passed
+    </td>
+    <td align="center" width="25%">
+      <h1>0</h1>
+      Failures in final run
+    </td>
+    <td align="center" width="25%">
+      <h1>7/7</h1>
+      Core milestones
+    </td>
+    <td align="center" width="25%">
+      <h1>25/25</h1>
+      Final hardware acceptance checks
+    </td>
+  </tr>
+</table>
+
+### Phase 03 test progression
+
+| Milestone | New tests | Cumulative tests |
+| :--- | ---: | ---: |
+| Python desktop core | 4 | 4 |
+| Serial device communication | 15 | 19 |
+| Event parsing and validation | 150 | 169 |
+| Action execution engine | 94 | 263 |
+| Built-in keyboard shortcuts | 107 | 370 |
+| Application and browser launchers | 143 | 513 |
+| Persistent JSON configuration | 167 | 680 |
+
+### Running the tests
+
+From the `core/` directory, using the configured
+Python virtual environment:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+
+python -m pytest -q
+```
+
+Recorded final regression result:
+
+```text
+680 passed in 1.49s
+```
+
+**Validation date:** November 30, 2026.
+
+**Environment:** Windows 11, Python 3.11.9.
+
+### Physical hardware validation
+
+The desktop core was validated using the original
+POIDE Deck v0.4 Cardboard Edition prototype.
+
+Physical acceptance checks included:
+
+- Device detection and serial communication.
+- Firmware event reception and interpretation.
+- Page navigation and binary LED indication.
+- Individual keyboard presses and keyboard shortcuts.
+- Application and browser launching.
+- Persistent configuration loading.
+- Configuration changes between executions.
+- Rejection of invalid configurations.
+- Controlled shutdown.
+- Physical disconnection and recovery through a new session.
+
+The final configuration milestone passed 25 out of 25
+physical acceptance checks, as reported by the project
+maintainer.
+
+Automated tests use simulated serial connections and
+external operating system interactions where appropriate.
+
+The reported results do not represent independent
+certification, formal performance benchmarking or
+complete code coverage.
 
 ---
 
@@ -351,22 +884,24 @@ software and additional features are implemented.
 - [x] Institutional visual identity
 - [x] Official banner and logo
 - [x] Mascot illustration collection
-- [ ] Bilingual documentation
-- [ ] Hardware and firmware documentation
-- [ ] Branding usage policy
-- [ ] Initial public release
+- [x] Bilingual documentation
+- [x] Hardware and firmware documentation
+- [x] Branding usage policy
+- [x] Initial public release
 
 <br clear="all">
 
 ### Phase 03 — POIDE Deck Core
 
-- [ ] Python desktop core
-- [ ] Serial device communication
-- [ ] Event parsing and validation
-- [ ] Action execution engine
-- [ ] Built-in keyboard shortcuts
-- [ ] Application and browser launchers
-- [ ] Persistent JSON configuration
+- [x] Python desktop core
+- [x] Serial device communication
+- [x] Event parsing and validation
+- [x] Action execution engine
+- [x] Built-in keyboard shortcuts
+- [x] Application and browser launchers
+- [x] Persistent JSON configuration
+
+**Status:** Completed.
 
 ### Phase 04 — POIDE Deck Studio
 
@@ -386,11 +921,62 @@ software and additional features are implemented.
 - [ ] Additional built-in actions
 - [ ] Extensible action architecture
 
+### Current development status
+
+| Phase | Status |
+| :--- | :--- |
+| Phase 01 — Hardware & Firmware | Completed |
+| Phase 02 — Documentation & Open Source | Completed |
+| Phase 03 — POIDE Deck Core | Completed |
+| Phase 04 — POIDE Deck Studio | Planned |
+| Phase 05 — Distribution & Expansion | Planned |
+
+Core-level automated testing and action extensibility
+have already been introduced during Phase 03.
+
+The corresponding Phase 05 objectives remain open
+for broader project-level validation and expansion.
+
+---
+
+## Known Limitations
+
+POIDE Deck remains an experimental open-source project
+under active development.
+
+Current limitations include:
+
+- Windows 11 is the only validated desktop platform.
+- POIDE Deck Core requires a Python environment.
+- No standalone installer or packaged desktop application.
+- No graphical configuration interface.
+- No automatic device reconnection.
+- USB serial candidate detection does not authenticate the device.
+- Action processing is synchronous.
+- No automatic configuration reload.
+- No configuration schema migration mechanism.
+- No built-in configuration signing or encryption.
+- No action execution sandbox.
+- No formal code coverage measurement.
+- No formal performance or stress testing.
+
+Application launch results and keyboard interactions may
+depend on the operating system environment.
+
+Atomic configuration replacement reduces the risk of
+partially written files but does not guarantee absolute
+durability during power loss or concurrent modifications.
+
+These limitations will be evaluated as the project
+continues to evolve.
+
 ---
 
 ## Troubleshooting
 
 <img align="right" src="assets/mascot/debugger.png" width="180" alt="POIDE mascot debugging hardware">
+
+### Hardware and firmware
 
 | Problem | Possible solution |
 | :--- | :--- |
@@ -401,13 +987,31 @@ software and additional features are implemented.
 | Incorrect LED indication | Verify LED polarity and GPIO assignments |
 | Firmware upload fails | Check board selection and boot mode |
 
-For detailed information, consult the
+### Desktop software
 
-[Hardware Documentation](docs/hardware.md) and
+| Problem | Possible solution |
+| :--- | :--- |
+| Python is not available | Install Python and verify its PATH configuration |
+| Missing Python dependencies | Activate the virtual environment and install requirements |
+| No supported device detected | Check the connection or specify `--port` manually |
+| Serial port access denied | Close Arduino Serial Monitor and other serial applications |
+| Configuration error | Verify JSON syntax, schema version and action parameters |
+| Action is unassigned | Add a binding for the corresponding action identifier |
+| Application cannot be launched | Verify the executable path or system availability |
+| Keyboard shortcut does not work | Check the focused application and keyboard context |
+| Device disconnected | Reconnect the device and restart Core |
+| Keyboard automation failsafe triggered | Move the cursor away from the screen corner and retry |
 
-[Firmware Documentation](docs/firmware.md).
+For detailed information, consult the:
+
+- [Hardware Documentation](docs/hardware.md).
+- [Firmware Documentation](docs/firmware.md).
+- [Getting Started Guide](docs/getting-started.md).
+- [Core Documentation](core/README.md).
 
 <br clear="all">
+
+---
 
 ## Frequently Asked Questions
 
@@ -416,7 +1020,6 @@ For detailed information, consult the
 ### Why does POIDE Deck use binary LEDs?
 
 Binary representation allows four LEDs to display
-
 15 usable navigation pages without requiring a screen.
 
 ### Why is the enclosure made of cardboard?
@@ -426,21 +1029,110 @@ experimental prototype using recycled materials.
 
 ### Do I need to reflash the ESP32 to change an action?
 
-The planned desktop software will allow users to
-modify action assignments without reflashing the firmware.
+No. Action assignments are managed by POIDE Deck Core
+through local JSON configuration files.
+
+The ESP32 only transmits physical input events and
+action identifiers.
 
 ### Can I build my own POIDE Deck?
 
-Yes. The project is intended to provide open-source
-firmware and documentation for independent hardware builds.
+Yes. The project provides open-source firmware,
+desktop software and documentation for independent
+hardware builds.
 
 ### Is desktop automation currently available?
 
-Not yet. The hardware and firmware are functional,
+Yes. POIDE Deck Core v0.1.0 supports keyboard actions,
+application launching, browser launching, diagnostic
+logging and persistent JSON configuration.
 
-while the desktop software remains under development.
+### Does POIDE Deck have a graphical interface?
+
+Not yet. POIDE Deck Core currently operates through
+a command-line interface.
+
+POIDE Deck Studio is planned as the next major
+development phase.
+
+### Can I configure all 90 action slots?
+
+Yes. The JSON configuration format supports up to
+90 unique action assignments.
+
+Users can also leave any number of slots unassigned.
+
+### Does POIDE Deck support Linux or macOS?
+
+Windows 11 is currently the only validated platform.
+
+Linux compatibility is considered future complementary
+work. macOS compatibility has not been validated.
+
+### Does POIDE Deck require an internet connection?
+
+The core serial communication, keyboard automation,
+local application launching and configuration mechanisms
+operate locally.
+
+Internet access may be required for initial dependency
+installation and actions involving online resources.
+
+### Can I create my own action types?
+
+Yes. The action engine provides a common BaseAction
+contract that developers can extend with additional
+implementations.
+
+New action types require Python development and explicit
+registration in the application.
+
+Dynamic third-party plugin loading is not currently
+implemented.
+
+### Are configurations from other users safe?
+
+Not necessarily. Configurations can define actions
+that launch programs, send keyboard input or open websites.
+
+Only use configurations that you trust and have reviewed.
 
 <br clear="all">
+
+---
+
+## Documentation
+
+| Document | Description |
+| :--- | :--- |
+| [Getting Started](docs/getting-started.md) | Installation and initial setup |
+| [Hardware Documentation](docs/hardware.md) | Components, wiring and GPIO assignments |
+| [Firmware Documentation](docs/firmware.md) | Firmware implementation and behavior |
+| [Serial Protocol](docs/serial-protocol.md) | Communication format and device events |
+| [POIDE Deck Core](core/README.md) | Desktop software documentation |
+| [Changelog](CHANGELOG.md) | Project development history |
+| [AI Usage Declaration](AI-USAGE.md) | Transparency regarding AI-assisted development |
+| [Project Licensing](LICENSING.md) | Licensing scope and conditions |
+| [Branding Policy](BRANDING.md) | Project identity and branding guidelines |
+
+
+### Core Technical Documentation
+
+The following documents provide detailed technical
+and operational references for POIDE Deck Core v0.1.0.
+
+| Document | Description |
+| :--- | :--- |
+| [Core Architecture](docs/core-architecture.md) | Software architecture, component responsibilities, design decisions and internal execution flow. |
+| [Persistent Configuration](docs/configuration.md) | JSON schema, configuration validation, persistence and action binding management. |
+| [Action Engine & Built-in Actions](docs/actions.md) | Built-in action catalog, parameter contracts, execution behavior and extensibility. |
+| [Command-Line Interface](docs/cli.md) | Available arguments, execution modes, serial port selection and application lifecycle. |
+| [Testing & Quality Assurance](docs/testing.md) | Automated testing, regression results, physical acceptance and validation methodology. |
+| [Troubleshooting](docs/troubleshooting.md) | Diagnostic procedures, known limitations, development incidents and recovery strategies. |
+
+These documents describe the implementation completed
+during Phase 03 — POIDE Deck Core.
+
 
 ---
 
@@ -458,7 +1150,9 @@ programmable automation and hardware recycling.
 Contributions may include:
 
 - Firmware improvements.
-- Software development.
+- Desktop software development.
+- New action implementations.
+- Automated tests and regression testing.
 - Bug reports and feature suggestions.
 - Alternative hardware designs.
 - Technical documentation and educational resources.
@@ -470,10 +1164,19 @@ To contribute:
 1. Fork the repository.
 2. Create a feature branch.
 3. Implement, test and document your changes.
-4. Submit a pull request.
+4. Run the relevant automated tests.
+5. Submit a pull request.
 
 Contributors are encouraged to explain not only what
 they changed, but also why and how it works.
+
+Software contributions should preserve the separation
+between hardware communication, event parsing,
+configuration management and action execution.
+
+Contributors should also avoid publishing personal
+configuration files, private executable paths or
+sensitive local information.
 
 Every contribution helps improve the project while
 building knowledge that others can learn from,
@@ -485,6 +1188,37 @@ reproduce and extend.
 
 ---
 
+## AI-Assisted Development
+
+POIDE Deck is developed through a collaborative process
+involving the project maintainer and artificial
+intelligence tools.
+
+AI tools have been used to assist with:
+
+- Software architecture proposals.
+- Firmware and desktop code generation.
+- Test design and implementation.
+- Technical explanations.
+- Documentation and translations.
+- Visual asset generation.
+- Troubleshooting and development support.
+
+The project maintainer defines the project direction,
+approves technical decisions, integrates implementations,
+assembles the hardware and performs local software and
+physical hardware validation.
+
+AI-generated and AI-assisted materials are documented
+according to the project's transparency policies.
+
+AI assistance does not constitute independent
+certification of software quality, security or authorship.
+
+For more information, see the
+[AI Usage Declaration](AI-USAGE.md).
+
+---
 
 ## License
 
@@ -493,7 +1227,7 @@ open-source development and knowledge sharing.
 
 | Resource | License or Policy |
 | :--- | :--- |
-| Source code | [MIT License](LICENSE) |
+| Firmware and desktop source code | [MIT License](LICENSE) |
 | Technical documentation | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Branding and visual assets | [Branding Policy](BRANDING.md) |
 | AI-assisted materials | [AI Usage Declaration](AI-USAGE.md) |
@@ -501,8 +1235,11 @@ open-source development and knowledge sharing.
 All licensing permissions apply only to rights
 that contributors are legally entitled to grant.
 
-For further information, see [Project Licensing](LICENSING.md).
+Third-party dependencies remain subject to their
+respective licenses.
 
+For further information, see
+[Project Licensing](LICENSING.md).
 
 ---
 
