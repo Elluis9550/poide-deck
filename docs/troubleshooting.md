@@ -8,6 +8,7 @@
        alt="POIDE Deck">
 
   <img src="https://img.shields.io/badge/Core-v0.1.0-C27850?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Studio-v0.1.0-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Firmware-v0.4-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Platform-Windows_11-E5BA99?style=for-the-badge">
   <img src="https://img.shields.io/badge/Guide-Troubleshooting-C27850?style=for-the-badge">
@@ -31,7 +32,8 @@
      width="180" alt="POIDE software debugger">
 
 This document provides diagnostic procedures for
-POIDE Deck Cardboard Edition and POIDE Deck Core.
+POIDE Deck Cardboard Edition, POIDE Deck Core and
+POIDE Deck Studio.
 
 It covers common issues involving the physical
 controller, firmware, Python environment, serial
@@ -42,8 +44,8 @@ The recommended troubleshooting strategy is to
 identify the affected architectural layer before
 modifying components or reinstalling software.
 
-The guide also documents selected incidents
-encountered during Phase 03 development and
+The guide also documents selected incidents encountered
+during Phase 03 and Phase 04 development, together with
 their corresponding resolutions.
 
 <br clear="all">
@@ -53,6 +55,8 @@ their corresponding resolutions.
 | Hardware edition | Cardboard Edition |
 | Firmware version | v0.4 |
 | Core version | 0.1.0 |
+| Studio version | 0.1.0 |
+| Studio graphical framework | PySide6 6.12.1 / Qt Quick |
 | Validated operating system | Windows 11 |
 | Validated Python version | 3.11.9 |
 | Serial baud rate | 115200 |
@@ -65,6 +69,878 @@ PowerShell unless otherwise specified.
 
 Linux and macOS compatibility have not been
 formally established.
+
+---
+
+## Studio Troubleshooting - Phase 04
+
+### 1. Diagnostic Scope
+
+This section addresses problems specific to the
+POIDE Deck Studio graphical application.
+
+The following numbered sections of this document
+retain the existing hardware, firmware and Core
+diagnostic procedures.
+
+Studio integrates Core directly from the repository.
+
+The independent Core CLI does not need to be running
+when using Studio.
+
+### 2. Identify the Affected Layer
+
+| Symptom | First layer to investigate |
+| :--- | :--- |
+| Studio does not start | Python environment or QML initialization |
+| Missing application icons | Native icon provider |
+| Invalid assignment | Inspector or Core validation |
+| Profile cannot be opened | Configuration loading |
+| Profile cannot be saved | Destination or persistence |
+| No available ports | USB connection or serial discovery |
+| Connected but not ready | Firmware communication |
+| Incorrect physical page | Serial event processing |
+| Physical action does nothing | Runtime availability or binding |
+| Keyboard input reaches wrong window | Operating system focus |
+| Runtime queue rejected | Pending execution capacity |
+| Application refuses to close | Profile protection or worker lifecycle |
+
+Isolating the affected layer helps avoid unnecessary
+reinstallation or modification of unrelated components.
+
+### 3. Studio Does Not Start
+
+Execute Studio from the repository root:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe .\studio\main.py
+```
+
+Starting the application from a terminal makes
+initialization errors visible.
+
+A successful startup normally reports:
+
+```text
+[INFO] POIDE Deck Core v0.1.0 integrated
+[INFO] Registered action types: 5
+[INFO] Application icon provider registered
+[INFO] POIDE Deck Studio initialized
+```
+
+If startup stops before the last message, inspect
+the preceding error output.
+
+### 4. Python Environment Problems
+
+Verify that the Studio virtual environment exists:
+
+```powershell
+Test-Path .\studio\.venv\Scripts\python.exe
+```
+
+Verify the Python version:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe --version
+```
+
+Verify PySide6:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -c "import PySide6; print(PySide6.__version__)"
+```
+
+The validated versions are Python 3.11.9 and
+PySide6 6.12.1.
+
+Inspect dependency integrity:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m pip check
+```
+
+If required dependencies are missing, install them
+using the Studio requirements file:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m pip install -r studio/requirements.txt
+```
+
+Avoid mixing unrelated global Python packages with
+the Studio virtual environment.
+
+### 5. Core Initialization Failure
+
+Studio imports the existing Core source code.
+
+Verify that the repository contains both:
+
+```text
+core/poide_core/
+studio/poide_studio/
+```
+
+Copying only the studio directory to another location
+does not provide all required source components.
+
+Confirm that the underlying Core installation and
+repository structure remain intact.
+
+Do not start another Core process merely to resolve
+a Studio import failure.
+
+### 6. QML Loading Errors
+
+A QML initialization error may produce:
+
+```text
+QQmlApplicationEngine failed to load component
+```
+
+The following diagnostic lines identify the affected
+QML file and usually a line number.
+
+A component reported as unavailable may depend
+on another component containing the actual error.
+
+Inspect the deepest reported component error first.
+
+Typical causes include:
+
+- Invalid QML syntax.
+- Incorrect property declarations.
+- Duplicate property assignments.
+- Missing reusable components.
+- Invalid component references.
+
+Python compilation alone does not validate QML source.
+
+### 7. Windows DPI Awareness Warning
+
+The following warning appeared during development:
+
+```text
+qt.qpa.window: SetProcessDpiAwarenessContext() failed:
+Access denied.
+```
+
+The runtime service acceptance continued successfully
+after the warning.
+
+Its presence alone does not establish that Studio
+initialization or runtime execution has failed.
+
+Determine whether an actual display or application
+failure accompanies the warning before making changes.
+
+### 8. Missing Native Application Icons
+
+The native application icon provider uses the executable
+path to retrieve operating system file icons.
+
+A generic fallback icon is expected when extraction
+cannot produce a valid icon.
+
+Check:
+
+1. Whether the configured executable still exists.
+2. Whether its extension is supported.
+3. Whether the executable name can be resolved.
+4. Whether the path identifies a local file.
+5. Whether the assignment has been applied.
+
+Native icon extraction does not support direct
+network executable paths.
+
+An unavailable icon does not automatically indicate
+that the corresponding profile has become invalid.
+
+### 9. Unexpected Application Display Names
+
+Studio derives displayed application names from
+executable filenames.
+
+For example:
+
+```text
+Code.exe    -> Code
+Discord.exe -> Discord
+gimp-3.exe  -> gimp-3
+```
+
+The final executable extension is omitted visually.
+
+The configured executable path remains unchanged.
+
+Commercial product names are not derived from
+Windows executable version metadata.
+
+### 10. Executable Picker Does Not Update the Action
+
+Selecting an executable only updates the inspector draft.
+
+Click Apply Action to validate and commit the assignment.
+
+Cancelling executable selection preserves the previous
+draft.
+
+If the selected action changes while a file dialog is
+pending, an obsolete selection may be ignored intentionally.
+
+The executable picker is not a persistent catalog
+of installed applications.
+
+### 11. Apply Action Is Disabled
+
+The inspector performs preventive input validation.
+
+Check for:
+
+- Missing executable paths.
+- Empty website addresses.
+- Incomplete keyboard shortcuts.
+- Duplicate shortcut keys.
+- Missing required parameters.
+
+For final parameter requirements, consult the
+[Core action catalog](actions.md).
+
+Preventive interface validation does not replace
+definitive Core validation.
+
+### 12. An Assignment Is Rejected
+
+The inspector may display an error returned by Core.
+
+Check the selected action type and its parameters.
+
+A rejected assignment preserves the previously
+applied binding.
+
+The invalid draft remains available for correction.
+
+Use Reset Draft to restore the applied parameters.
+
+Do not interpret an unchanged action tile as evidence
+that a rejected operation was successfully applied.
+
+### 13. Edits Disappear When Selecting Another Action
+
+Unapplied inspector fields are temporary drafts.
+
+Changing the selected slot discards the previous
+unapplied draft.
+
+Click Apply Action before changing the selected slot
+if the modification should become part of the profile.
+
+Saving a profile stores applied bindings, not
+unapplied inspector drafts.
+
+### 14. Profile Displays an Asterisk
+
+The asterisk indicates that the active configuration
+differs from its reference state.
+
+The indication is not itself an error.
+
+To retain the changes, use Save or Save As.
+
+Restoring the original applied configuration may
+also return the profile to a clean state.
+
+### 15. JSON Profile Cannot Be Opened
+
+Possible causes include:
+
+- Invalid JSON syntax.
+- Unsupported schema version.
+- Missing required configuration fields.
+- Duplicate action identifiers.
+- Invalid action identifiers.
+- Unsupported action types.
+- Invalid action parameters.
+- File access failure.
+
+Validate JSON syntax without executing its actions:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m json.tool "path\to\profile.json"
+```
+
+The json.tool command checks JSON syntax only.
+
+It does not establish compatibility with the POIDE
+Deck configuration schema or validate action parameters.
+
+Studio preserves the previously active profile
+when loading fails.
+
+### 16. Profile Cannot Be Saved
+
+Check:
+
+- Whether the destination directory exists.
+- Whether the destination file is accessible.
+- Whether write permissions are available.
+- Whether overwrite authorization is required.
+- Whether another application is preventing file access.
+
+Use Save As to select another valid destination when
+appropriate.
+
+A failed save does not mark a dirty profile as clean.
+
+Do not remove the existing destination file
+as a routine recovery procedure.
+
+### 17. Save Opens a File Selection Dialog
+
+A profile without an associated file requires a
+destination before it can be persisted.
+
+This is expected for a newly created profile.
+
+Complete the Save As workflow and confirm the required
+destination.
+
+A cancelled file selection does not create a file.
+
+### 18. Duplicate Does Not Modify the Original File
+
+Duplicate creates an independent active profile
+containing the previous assignments.
+
+Changes to the duplicate do not modify the original
+profile file.
+
+Save the duplicate to its own destination.
+
+### 19. Import and Export Buttons Are Missing
+
+This is expected in Studio v0.1.0.
+
+The final toolbar contains:
+
+- New.
+- Open.
+- Save.
+- Save As.
+- Duplicate.
+
+Separate graphical Import and Export routes were
+removed during final interface simplification.
+
+Their existing internal Python operations were retained.
+
+### 20. No Compatible Serial Ports
+
+Check the physical USB connection first:
+
+1. Verify that the device is powered.
+2. Verify that the USB cable supports data transfer.
+3. Inspect Windows Device Manager.
+4. Verify the USB-to-UART driver.
+5. Refresh the Studio port list.
+
+Inspect detected serial ports:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m serial.tools.list_ports -v
+```
+
+The reference device was detected as:
+
+```text
+Silicon Labs CP210x USB to UART Bridge
+USB VID:PID=10C4:EA60
+```
+
+COM5 was assigned during development, but another
+computer may assign a different port.
+
+Studio filters candidates using the existing Core
+compatibility rules.
+
+Bluetooth and unrelated serial ports may be omitted
+from the Studio candidate list.
+
+### 21. Serial Connection Fails
+
+Possible causes include:
+
+- Arduino Serial Monitor occupying the port.
+- Core CLI occupying the port.
+- Another serial application occupying the port.
+- Physical USB disconnection.
+- Driver failure.
+- A stale port selection.
+
+Close competing serial applications, refresh the
+available candidates and retry the connection.
+
+Do not run Core CLI and Studio against the same
+serial port simultaneously.
+
+### 22. Connected but Firmware Is Not Ready
+
+Opening a serial port and receiving firmware readiness
+are separate conditions.
+
+The expected firmware startup includes:
+
+```text
+=== POIDE DECK v0.4 ===
+[PAGE] 01/15 | BIN: 0001
+[SYSTEM] READY
+```
+
+Inspect Event Log for startup activity.
+
+If Ready does not appear:
+
+1. Verify that the correct device is connected.
+2. Inspect received firmware and diagnostic events.
+3. Disconnect Studio if independent firmware inspection is required.
+4. Verify the firmware using the existing diagnostic procedures.
+5. Reconnect Studio after resolving the underlying issue.
+
+Do not interpret connection status alone as proof
+that physical action execution is available.
+
+### 23. Unknown or Corrupted Serial Messages
+
+Studio may report unrecognized startup messages:
+
+```text
+[UNKNOWN] mode:DIO, clock div:1
+```
+
+ESP32 bootloader messages are not necessarily POIDE
+Deck application protocol events.
+
+Malformed or corrupted serial messages may also appear
+as unknown or invalid events.
+
+An isolated unknown message was observed during
+development together with corrupted serial content.
+
+No specific hardware or software root cause was
+established for that individual observation.
+
+If malformed messages recur:
+
+- Verify baud rate compatibility.
+- Inspect USB connection stability.
+- Check the firmware output independently.
+- Inspect the physical device and cable.
+- Preserve the relevant diagnostic messages.
+
+Unknown and invalid events must not trigger
+configured desktop actions.
+
+### 24. Physical Page and Editing Page Differ
+
+This is expected behavior.
+
+Studio intentionally separates:
+
+- Physical device page.
+- Graphical editing page.
+- Selected graphical switch.
+
+Use NEXT and PREV on the physical device to change
+the physical execution page.
+
+Use the graphical navigation controls to edit a
+different page without changing physical execution.
+
+### 25. Binary LED Indicators Appear Incorrect
+
+The expected graphical indicator order is:
+
+    8, 4, 2, 1
+
+For example:
+
+```text
+Page 1  = 0001
+Page 5  = 0101
+Page 8  = 1000
+Page 15 = 1111
+```
+
+Compare:
+
+1. The physical LED representation.
+2. The received PageEvent.
+3. The displayed physical page.
+4. The four graphical LED positions.
+
+Disconnection intentionally turns off the
+virtual indicators.
+
+If the physical LEDs are incorrect but serial events
+are valid, investigate the hardware or firmware layer.
+
+### 26. Physical Switch Does Not Execute an Action
+
+Check the complete execution chain:
+
+```mermaid
+flowchart TD
+    A[Physical switch] --> B{Event received}
+    B -->|No| C[Inspect device communication]
+    B -->|Yes| D{Connected and ready}
+    D -->|No| E[Inspect firmware readiness]
+    D -->|Yes| F{Binding assigned}
+    F -->|No| G[Configure physical action ID]
+    F -->|Yes| H[Inspect execution result]
+```
+
+Confirm that the assignment has been applied
+and corresponds to the physical page and switch.
+
+Studio v0.1.0 automatically permits execution
+when connected and firmware-ready.
+
+There is no separate Enable Actions control.
+
+### 27. Event Log Reports UNASSIGNED
+
+Example:
+
+```text
+[EXECUTION] ID: 06 | UNASSIGNED | No action assigned
+```
+
+The physical event was processed, but the active
+profile has no binding for that identifier.
+
+This does not establish a serial communication failure.
+
+Select the corresponding editing page and action
+slot, configure an action and click Apply Action.
+
+### 28. Keyboard Action Affects the Wrong Application
+
+Keyboard actions interact with the currently
+focused operating system window.
+
+Bring the intended application to the foreground
+before operating the physical switch.
+
+Studio does not automatically manage target-window
+focus.
+
+Use a harmless text editor to verify individual
+keyboard input and shortcuts.
+
+Retain the existing PyAutoGUI failsafe mechanism.
+
+### 29. Action Reports SUCCESS but Expected Result Is Missing
+
+A successful execution result establishes that
+the corresponding action operation reported success.
+
+It does not necessarily establish the resulting
+application-level behavior.
+
+Examples:
+
+- A launched process may not display a window immediately.
+- A browser may open a URL that is unreachable.
+- A keyboard shortcut may not be applicable in the focused window.
+
+Investigate the target application separately.
+
+### 30. Runtime Queue Rejects an Action
+
+Example:
+
+```text
+[RUNTIME] ID: 03 | Queue rejected
+```
+
+Studio processes one action at a time.
+
+Up to sixteen additional actions can wait in
+the pending queue.
+
+When the queue is full, additional submissions
+are rejected.
+
+Wait for existing execution work to complete
+and inspect the preceding execution results.
+
+Repeatedly pressing the same switch does not
+increase the queue capacity.
+
+### 31. Pending Actions Are Cancelled
+
+Studio may report:
+
+```text
+[RUNTIME] Cancelled 3 pending actions
+```
+
+The cancellation count in this example is illustrative.
+
+Pending requests may be cancelled after:
+
+- Relevant assignment changes.
+- Active profile replacement.
+- Firmware restart.
+- Device disconnection.
+- Application shutdown.
+
+This protects against executing obsolete queued
+bindings.
+
+An action that has already started is not forcibly
+interrupted by pending queue cancellation.
+
+### 32. Unexpected Device Disconnection
+
+If the USB device is removed unexpectedly:
+
+- Studio should report the communication error.
+- Connection state returns to Disconnected.
+- Firmware state returns to Unknown.
+- Virtual LED indicators turn off.
+- New executions become unavailable.
+- Active profile assignments remain intact.
+
+To recover:
+
+1. Reconnect the USB device.
+2. Refresh the serial port list.
+3. Select the appropriate candidate.
+4. Click Connect.
+5. Wait for Ready.
+6. Verify a known physical action.
+
+Serial port reconnection requires user intervention.
+
+Runtime availability is restored automatically after
+successful reconnection and firmware readiness.
+
+### 33. Firmware Restarts While Studio Is Open
+
+A new firmware banner invalidates previous readiness
+and physical page state.
+
+Wait for the firmware to report Ready again.
+
+Action execution becomes available automatically.
+
+A firmware restart does not require recreating
+the active profile.
+
+### 34. Event Log Does Not Contain Older Messages
+
+The event log retains a maximum of 500 entries.
+
+Older entries are removed when capacity is exceeded.
+
+Collapsing the panel or disconnecting the device
+does not itself clear the history.
+
+The event log is not a persistent history file.
+
+Capture relevant output before closing the application
+when investigating a reproducible issue.
+
+### 35. Application-Close Problems
+
+Studio protects unsaved applied configuration changes.
+
+If the application requests an unsaved-change decision,
+choose Save, Discard or Cancel as appropriate.
+
+Closing may remain pending if Save As is required.
+
+A cancelled or failed save keeps the application open.
+
+If another protected operation is active, complete
+or cancel that operation before attempting to close.
+
+An executing background action may also affect
+shutdown completion.
+
+Forced process termination should not be the routine
+method of closing Studio, because unsaved changes
+may be lost.
+
+### 36. Recorded Studio Development Incidents
+
+The following incidents occurred during Phase 04
+development and were resolved before final acceptance.
+
+#### 36.1. Duplicate QML font assignment
+
+Observed error:
+
+```text
+ProfileNameDialog.qml:
+Property has already been assigned a value
+```
+
+The affected label assigned its complete font property
+and subsequently assigned font.weight again.
+
+The conflicting duplicate assignment was corrected.
+
+The fifteen profile naming dialog acceptance
+scenarios subsequently passed.
+
+#### 36.2. Invalid application-close property declaration
+
+Observed error:
+
+```text
+Main.qml:31:40: Expected token ','
+```
+
+The affected property declaration contained unintended
+trailing quotation marks.
+
+The invalid declaration was:
+
+```qml
+property bool closeScheduled: false""
+```
+
+The corrected declaration was:
+
+```qml
+property bool closeScheduled: false
+```
+
+Studio initialized successfully after the correction.
+
+All seventeen application-close acceptance scenarios
+subsequently passed.
+
+#### 36.3. Profile identity test setup
+
+A profile identity test required existing files
+to perform the intended comparison.
+
+The test setup was corrected to create its
+temporary JSON files before checking identity.
+
+Production profile functionality was not changed
+by that test correction.
+
+#### 36.4. Native dialog interference during tests
+
+Native Windows dialogs interfered with the
+automated profile integration environment.
+
+The tests were isolated using Qt-managed dialogs
+through the AA_DontUseNativeDialogs application attribute.
+
+The correction was restricted to the test environment.
+
+Native production dialog behavior remained available.
+
+#### 36.5. Reversed graphical LED order
+
+Physical acceptance identified incorrect graphical
+binary LED ordering.
+
+The virtual indicators were corrected to display
+weights in the order 8, 4, 2, 1.
+
+The reference firmware and physical LED wiring did
+not require modification for this presentation fix.
+
+### 37. Studio Diagnostic Evidence
+
+When reporting a Studio issue, preserve:
+
+- Studio and Core versions.
+- Firmware version.
+- Python and PySide6 versions.
+- Operating system version.
+- Connection and readiness states.
+- Physical and editing page numbers.
+- Affected action identifier and action type.
+- Relevant Event Log entries.
+- Terminal error messages.
+- Reproduction steps.
+- Expected and actual behavior.
+
+Inspect the application console using:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe .\studio\main.py
+```
+
+Avoid publishing private profile names, personal file
+paths, sensitive arguments or private diagnostic data.
+
+### 38. Complete Studio Recovery Procedure
+
+Use the following sequence when the affected layer
+is not immediately apparent:
+
+1. Preserve the current profile.
+2. Verify that Studio starts correctly.
+3. Verify dependency integrity.
+4. Open or create a minimal valid profile.
+5. Configure a harmless Debug Log action.
+6. Verify compatible serial port discovery.
+7. Connect the physical device.
+8. Confirm firmware readiness.
+9. Select the corresponding physical page.
+10. Press the configured action switch.
+11. Inspect Event Log and application console output.
+12. Disconnect and reconnect if required.
+13. Restore the intended personal profile.
+
+This sequence verifies each principal application
+layer without unnecessarily modifying hardware
+or reinstalling the complete environment.
+
+### 39. Studio Regression Diagnostics
+
+If application source code has changed or an automated
+regression is suspected:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m pytest -c studio/pytest.ini studio/tests -q
+```
+
+To isolate a particular runtime regression:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m pytest -c studio/pytest.ini studio/tests/test_runtime_integration.py -v
+```
+
+The accepted Studio v0.1.0 baseline is 338 passing
+automated tests.
+
+The final Core and Studio regressions recorded
+1018 passing tests with zero failures.
+
+All 21 final physical acceptance checks were approved
+by the maintainer.
+
+See [Testing and Quality Assurance](testing.md)
+for complete verification evidence.
+
+### 40. Related Studio Documentation
+
+- [Studio README](../studio/README.md)
+- [Studio User Guide](studio.md)
+- [Studio Architecture](studio-architecture.md)
+- [Studio Interface](studio-interface.md)
+- [Studio Profiles](studio-profiles.md)
+- [Studio Device Integration](studio-device.md)
+- [Studio Runtime](studio-runtime.md)
 
 ---
 
@@ -3271,7 +4147,7 @@ of Core v0.1.0.
 | Applications remain open after Core stops | External process lifecycle is independent |
 | Browser SUCCESS does not verify page loading | No network or page-content verification |
 | Keyboard shortcuts depend on application focus | No automatic target-window management |
-| No graphical profile editor | Studio is planned |
+| Core CLI has no graphical profile editor | Use Studio for visual profile editing |
 | No dynamic plugin installation | Explicit Python registration only |
 | No standalone installer | Source-based distribution |
 | Linux or macOS behavior may differ | Windows 11 is the validated platform |
@@ -3563,6 +4439,13 @@ the [AI Usage Declaration](../AI-USAGE.md).
 | :--- | :--- |
 | [POIDE Deck](../README.md) | Project overview and current scope |
 | [POIDE Deck Core](../core/README.md) | Desktop software operation |
+| [POIDE Deck Studio](../studio/README.md) | Graphical application reference |
+| [Studio User Guide](studio.md) | Graphical setup and operation |
+| [Studio Architecture](studio-architecture.md) | Application component responsibilities |
+| [Studio Interface](studio-interface.md) | QML, validation and presentation |
+| [Studio Profiles](studio-profiles.md) | Profile persistence and protection |
+| [Studio Device Integration](studio-device.md) | Serial communication and recovery |
+| [Studio Runtime](studio-runtime.md) | Action execution and queue behavior |
 | [Getting Started](getting-started.md) | Initial installation and assembly |
 | [Hardware Documentation](hardware.md) | Electrical connections and components |
 | [Firmware Documentation](firmware.md) | Embedded input and navigation behavior |

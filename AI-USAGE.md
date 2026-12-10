@@ -21,6 +21,12 @@ areas of the project:
 | :--- | :--- |
 | Firmware v0.4 | Code generation and technical assistance |
 | POIDE Deck Core v0.1.0 | Architectural design assistance, code generation and implementation review |
+| POIDE Deck Studio v0.1.0 | Architectural proposals, Python and QML code generation, graphical integration and implementation review |
+| Graphical interface | Layout design assistance, reusable components, presentation logic and interface refinement |
+| Profile management | Persistence integration, dirty tracking, protected operation workflows and error handling |
+| Native application icons | Image provider implementation, executable selection and cache design assistance |
+| Device integration | Background serial communication, reactive device state and recovery strategies |
+| Runtime integration | Background action execution, queue management, binding isolation and lifecycle coordination |
 | Serial communication | Implementation strategies and troubleshooting assistance |
 | Event interpretation | Data modeling, parsing and validation logic |
 | Action execution engine | Architectural proposals, implementation and extensibility design |
@@ -53,6 +59,17 @@ Human participation in POIDE Deck includes:
 - Execution of manual and automated software tests.
 - Physical validation of desktop automation functionality.
 - Identification, reporting and verification of development incidents.
+- Definition and approval of the Studio graphical interface.
+- Manual review of graphical behavior and usability.
+- Selection and approval of profile management workflows.
+- Identification of unnecessary interface controls and redundant operations.
+- Verification of native icons using installed Windows applications.
+- Verification of physical and virtual binary LED synchronization.
+- Physical testing of all five supported desktop action types.
+- Verification of device disconnection, reconnection and runtime recovery.
+- Physical hardware maintenance and correction of soldering issues.
+- Execution of final Core and Studio regression suites.
+- Approval of final graphical and physical acceptance procedures.
 - Acceptance of completed functional milestones.
 - Technical and institutional decision-making.
 - Project direction and repository maintenance.
@@ -110,6 +127,104 @@ with the physical POIDE Deck prototype.
 
 AI assistance does not constitute independent
 verification of software quality, security or correctness.
+
+### 4.3. POIDE Deck Studio v0.1.0
+
+POIDE Deck Studio was developed during Phase 04 through
+an iterative AI-assisted engineering process.
+
+The objective was to transform the existing desktop
+automation infrastructure into a functional graphical
+application for configuring, managing and operating
+the physical POIDE Deck device.
+
+Artificial intelligence assisted with:
+
+- Software architecture and component organization.
+- Python controller and service implementations.
+- PySide6 and Qt Quick integration.
+- QML interface design and reusable components.
+- Visual action assignment and parameter editors.
+- Executable file selection and native icon retrieval.
+- Configuration persistence and profile management.
+- Unsaved-change and overwrite protection.
+- Background serial communication.
+- Structured device event processing.
+- Firmware readiness and physical page synchronization.
+- Background action execution.
+- Bounded execution queues and isolated binding snapshots.
+- Application lifecycle and error recovery.
+- Automated test generation and correction.
+- Technical documentation and development organization.
+
+Development was organized into six principal milestones:
+
+- Graphical User Interface.
+- Visual Action Assignment.
+- Persistent Configuration and Profile Management.
+- Device Connection and Serial Integration.
+- Runtime Action Execution.
+- Final Integration and Release.
+
+The project maintainer defined the functional scope,
+established development priorities, approved technical
+decisions and integrated proposed implementations
+into the local repository.
+
+The maintainer also reviewed observable graphical
+behavior, reported defects, requested corrections
+and performed manual and physical acceptance checks.
+
+Final interface decisions included removal of the
+temporary manual runtime activation control, removal
+of redundant graphical Import and Export operations,
+and replacement of the inactive profile selector
+with a profile name display.
+
+These decisions were directed and approved by the
+project maintainer.
+
+### 4.4. Iterative Development and Corrections
+
+AI-generated implementations, scripts and tests were
+not assumed to be correct on their first execution.
+
+Development included iterative corrections involving:
+
+- QML property declarations.
+- Graphical component integration.
+- Profile identity test preparation.
+- Native dialog isolation during automated testing.
+- Visual binary LED ordering.
+- Profile operation coordination.
+- Runtime synchronization.
+- Documentation consistency and script encoding.
+
+Reported failures were investigated and corrected
+within the applicable development scope.
+
+The project maintainer executed proposed corrections
+locally and reported the resulting behavior.
+
+A generated test or diagnostic procedure is not
+considered independently verified merely because
+it was produced using artificial intelligence.
+
+### 4.5. Preservation of Existing Components
+
+Studio development reused the existing Core action,
+configuration and communication infrastructure.
+
+Core v0.1.0 and firmware v0.4 were preserved
+throughout Phase 04 development.
+
+The existing serial protocol and configuration
+schema remained compatible with Studio.
+
+The graphical application introduced its own
+controller, presentation components and background
+services without requiring a replacement Core
+implementation.
 
 ## 5. Technical Validation
 
@@ -175,6 +290,99 @@ compatibility or production certification.
 
 Further details are available in the
 [Testing & Quality Assurance documentation](docs/testing.md).
+
+### 5.3. Studio Validation
+
+POIDE Deck Studio v0.1.0 completed its technical
+acceptance on December 9, 2026.
+
+The recorded final verification results are:
+
+| Verification | Recorded result |
+| :--- | :--- |
+| Studio automated test modules | 9 |
+| Studio automated test cases | 338/338 passed |
+| Core regression test cases | 680/680 passed |
+| Combined automated test cases | 1018/1018 passed |
+| Failed automated tests | 0 |
+| Final physical acceptance checks | 21/21 passed |
+| Dependency integrity verification | Passed |
+| Python compilation verification | Passed |
+
+The final automated regressions recorded:
+
+| Component | Passing tests | Execution time |
+| :--- | ---: | ---: |
+| POIDE Deck Core | 680 | 1.41 seconds |
+| POIDE Deck Studio | 338 | 25.23 seconds |
+
+Automated tests were executed locally by the project
+maintainer using Windows 11, Python 3.11.9 and the
+corresponding development environments.
+
+Studio graphical validation used PySide6 6.12.1.
+
+The Studio regression suite includes controller,
+catalog, icon provider, executable picker, QML,
+profile management, device integration and runtime
+execution tests.
+
+The final physical acceptance included:
+
+- Application startup and graphical operation.
+- Profile creation, storage and loading.
+- Unsaved-change protection.
+- Native application icon presentation.
+- Compatible serial device discovery.
+- Firmware readiness detection.
+- Physical navigation and binary LED synchronization.
+- Independent physical and graphical page states.
+- Execution of all five supported Core action types.
+- Automatic runtime availability.
+- Profile synchronization during execution.
+- Device disconnection and reconnection.
+- Controlled application shutdown.
+
+The physical acceptance checks were performed using
+the actual POIDE Deck v0.4 Cardboard Edition prototype
+and reported by the project maintainer.
+
+The 1018 passing automated tests represent the
+combined Core and Studio regression results.
+
+The 21 final physical checks are a separate
+acceptance procedure and are not included in the
+automated test count.
+
+### 5.4. Verification Boundaries
+
+AI-assisted development and successful regression
+testing do not independently establish:
+
+- Complete absence of software defects.
+- Comprehensive code coverage.
+- Independent security assessment.
+- Production-grade reliability.
+- Formal performance guarantees.
+- Cross-platform compatibility.
+- Hardware or software certification.
+
+Documented limitations remain applicable despite
+the successful functional acceptance results.
+
+Complete verification evidence is available in the
+[Testing & Quality Assurance documentation](docs/testing.md).
+
+Additional implementation details are available in:
+
+- [Studio README](studio/README.md).
+- [Studio User Guide](docs/studio.md).
+- [Studio Architecture](docs/studio-architecture.md).
+- [Studio Interface](docs/studio-interface.md).
+- [Studio Profiles](docs/studio-profiles.md).
+- [Studio Device Integration](docs/studio-device.md).
+- [Studio Runtime](docs/studio-runtime.md).
+- [Troubleshooting](docs/troubleshooting.md).
 
 ## 6. Human Oversight
 

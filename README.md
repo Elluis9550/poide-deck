@@ -8,10 +8,11 @@
 
   <img src="https://img.shields.io/badge/Firmware-v0.4-C27850?style=for-the-badge">
   <img src="https://img.shields.io/badge/Core-v0.1.0-C38B68?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Studio-v0.1.0-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Hardware-ESP32-C38B68?style=for-the-badge&logo=espressif&logoColor=white">
   <img src="https://img.shields.io/badge/Python-3.11-E5BA99?style=for-the-badge&logo=python&logoColor=white">
   <img src="https://img.shields.io/badge/Platform-Windows_11-C27850?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Tests-680_Passed-2E7D32?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Tests-1018_Passed-2E7D32?style=for-the-badge">
   <img src="https://img.shields.io/badge/License-MIT-E5BA99?style=for-the-badge">
   <img src="https://img.shields.io/badge/Status-In_Development-C27850?style=for-the-badge">
 
@@ -44,12 +45,11 @@ The project currently combines three complementary components:
 - **POIDE Deck Hardware:** the physical input controller.
 - **POIDE Deck Core:** the desktop automation and action
   execution engine.
-- **POIDE Deck Studio:** the planned graphical configuration
-  interface.
+- **POIDE Deck Studio:** graphical configuration and device
+  management application with integrated action execution.
 
-The hardware, firmware and desktop core are currently
-functional. POIDE Deck Studio remains under development
-as a future project phase.
+All three components are functional. Studio v0.1.0 has
+successfully completed final functional acceptance.
 
 <br clear="all">
 
@@ -123,14 +123,21 @@ as a future project phase.
 - Automated unit and integration testing.
 - Physical hardware acceptance testing.
 
+### POIDE Deck Studio
+
+- PySide6 / Qt Quick graphical interface.
+- Visual editing of all 90 action slots.
+- Executable selection and native application icons.
+- JSON profiles: New, Open, Save, Save As and Duplicate.
+- Unsaved-change and overwrite protection.
+- Serial device discovery and connection management.
+- Firmware readiness, physical page and binary LED indication.
+- Timestamped event log and execution feedback.
+- Automatic action execution when connected and ready.
+- Editing page independent of physical navigation.
+
 ### Planned features
 
-- POIDE Deck Studio graphical desktop interface.
-- Visual action assignment.
-- Graphical page and button management.
-- Interactive device connection management.
-- Configuration import and export through Studio.
-- User profile management.
 - Desktop application packaging and distribution.
 - Additional built-in actions.
 
@@ -291,8 +298,13 @@ flowchart TD
     L --> N
     M --> N
 
-    O[POIDE Deck Studio - Planned] -.-> G
 ```
+
+Studio reuses Core components through its own controller,
+background serial communication service and execution worker.
+
+The graphical application and standalone CLI must not access
+the same serial port simultaneously.
 
 ### Architectural principles
 
@@ -321,7 +333,7 @@ flowchart TD
 | Browser launching | Python webbrowser | Implemented |
 | Configuration | JSON | Implemented |
 | Automated testing | pytest / unittest.mock | Implemented |
-| Desktop interface | POIDE Deck Studio | Planned |
+| Desktop interface | PySide6 / Qt Quick (QML) | Implemented |
 | Distribution | Desktop application packaging | Planned |
 
 ### Platform support
@@ -395,8 +407,8 @@ automation engine.
 The desktop core is distributed as Python source code
 during the current development stage.
 
-A standalone graphical application and installer are
-planned for future phases.
+Studio is available as Python source code. Standalone packaging
+and installation remain planned for Phase 05.
 
 ### Prerequisites
 
@@ -579,6 +591,29 @@ For additional instructions, see:
 
 ---
 
+### 9. Run POIDE Deck Studio
+
+From the repository root:
+
+```powershell
+py -3.11 -m venv studio/.venv
+& .\studio\.venv\Scripts\python.exe -m pip install -r studio/requirements.txt
+& .\studio\.venv\Scripts\python.exe studio/main.py
+```
+
+Configure an action in the inspector and apply it. Save or
+open a JSON profile using the toolbar. Refresh the port list,
+select the device, click Connect and wait for Ready.
+
+Physical action switches execute assigned actions automatically
+once the device is ready. The editing page does not change
+the physical page.
+
+Close Core CLI or Arduino Serial Monitor before connecting
+Studio to the same port.
+
+---
+
 ## Persistent JSON Configuration
 
 POIDE Deck Core separates action assignments from
@@ -655,9 +690,8 @@ Users can also create and load separate configuration files.
 POIDE Deck Core includes an atomic configuration-saving
 mechanism for programmatic use.
 
-During the current phase, users edit their configurations
-manually. A graphical configuration editor is planned
-for POIDE Deck Studio.
+Studio provides visual editing and saving of Core-compatible JSON
+profiles. Applied assignments take effect without restarting Studio.
 
 > **Security note:** Only load configurations that you
 > created or reviewed. A valid configuration can launch
@@ -734,6 +768,13 @@ poide-deck/
 │   ├── getting-started.md
 │   ├── hardware.md
 │   └── serial-protocol.md
+├── studio/
+│   ├── poide_studio/
+│   ├── tests/
+│   ├── main.py
+│   ├── pytest.ini
+│   ├── requirements.txt
+│   └── requirements-dev.txt
 ├── firmware/
 │   └── poide_deck/
 │       └── poide_deck.ino
@@ -756,6 +797,7 @@ poide-deck/
 | `core/poide_core/` | Desktop core implementation |
 | `core/poide_core/actions/` | Built-in action implementations |
 | `core/tests/` | Automated unit and integration tests |
+| `studio/` | Graphical application, services and automated tests |
 | `docs/` | Technical documentation |
 | `docs/images/` | Hardware photographs and visual references |
 | `firmware/` | ESP32 firmware source code |
@@ -764,8 +806,7 @@ Local virtual environments, Python caches, test caches and
 the default personal configuration are excluded from the
 public repository.
 
-The repository structure will continue to evolve as
-POIDE Deck Studio and additional features are implemented.
+The repository structure will continue to evolve in later phases.
 
 ---
 
@@ -833,6 +874,31 @@ Recorded final regression result:
 **Validation date:** November 30, 2026.
 
 **Environment:** Windows 11, Python 3.11.9.
+
+### Studio testing
+
+The latest Studio regression recorded 338 passing tests on
+December 9, 2026. The Core baseline contains 680 passing tests.
+
+Combined component baseline: **1018 passing tests**.
+
+From the repository root, using the Studio virtual environment:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m pip install -r studio/requirements-dev.txt
+& .\studio\.venv\Scripts\python.exe -m pytest -c studio/pytest.ini studio/tests -q
+```
+
+Physical verification covered the five built-in action types,
+page navigation, profile changes, disconnection and recovery.
+
+Final Phase 04 acceptance was completed successfully:
+
+- Core: 680/680 automated tests passed.
+- Studio: 338/338 automated tests passed.
+- Combined baseline: 1018/1018 automated tests passed.
+- Final physical acceptance: 21/21 checks passed.
+- Dependency and Python compilation checks passed.
 
 ### Physical hardware validation
 
@@ -905,12 +971,12 @@ complete code coverage.
 
 ### Phase 04 — POIDE Deck Studio
 
-- [ ] Graphical desktop interface
-- [ ] Visual action assignment
-- [ ] Page and button management
-- [ ] Device connection management
-- [ ] Configuration import and export
-- [ ] User profiles
+- [x] 04.01 — Graphical User Interface
+- [x] 04.02 — Visual Action Assignment
+- [x] 04.03 — Persistent Configuration & Profile Management
+- [x] 04.04 — Device Connection & Serial Integration
+- [x] 04.05 — Runtime Action Execution
+- [x] 04.06 — Final Integration & Release
 
 ### Phase 05 — Distribution & Expansion
 
@@ -928,7 +994,7 @@ complete code coverage.
 | Phase 01 — Hardware & Firmware | Completed |
 | Phase 02 — Documentation & Open Source | Completed |
 | Phase 03 — POIDE Deck Core | Completed |
-| Phase 04 — POIDE Deck Studio | Planned |
+| Phase 04 — POIDE Deck Studio | Completed |
 | Phase 05 — Distribution & Expansion | Planned |
 
 Core-level automated testing and action extensibility
@@ -949,11 +1015,11 @@ Current limitations include:
 - Windows 11 is the only validated desktop platform.
 - POIDE Deck Core requires a Python environment.
 - No standalone installer or packaged desktop application.
-- No graphical configuration interface.
-- No automatic device reconnection.
+- Serial port reconnection requires user intervention.
 - USB serial candidate detection does not authenticate the device.
-- Action processing is synchronous.
-- No automatic configuration reload.
+- Core CLI executes actions synchronously; Studio uses a
+  background execution worker and bounded queue.
+- No automatic reload of externally modified JSON files.
 - No configuration schema migration mechanism.
 - No built-in configuration signing or encryption.
 - No action execution sandbox.
@@ -999,7 +1065,7 @@ continues to evolve.
 | Action is unassigned | Add a binding for the corresponding action identifier |
 | Application cannot be launched | Verify the executable path or system availability |
 | Keyboard shortcut does not work | Check the focused application and keyboard context |
-| Device disconnected | Reconnect the device and restart Core |
+| Device disconnected | Studio: refresh and reconnect; Core CLI: reconnect and restart |
 | Keyboard automation failsafe triggered | Move the cursor away from the screen corner and retry |
 
 For detailed information, consult the:
@@ -1049,11 +1115,9 @@ logging and persistent JSON configuration.
 
 ### Does POIDE Deck have a graphical interface?
 
-Not yet. POIDE Deck Core currently operates through
-a command-line interface.
-
-POIDE Deck Studio is planned as the next major
-development phase.
+Yes. Studio v0.1.0 supports visual configuration of all 90 slots,
+JSON profiles, device connection and physical action execution.
+Core retains its independent command-line interface.
 
 ### Can I configure all 90 action slots?
 
@@ -1115,6 +1179,20 @@ Only use configurations that you trust and have reviewed.
 | [Project Licensing](LICENSING.md) | Licensing scope and conditions |
 | [Branding Policy](BRANDING.md) | Project identity and branding guidelines |
 
+
+### Studio Technical Documentation
+
+| Document | Description |
+| :--- | :--- |
+| [POIDE Deck Studio](studio/README.md) | Studio application overview and development setup |
+| [Studio User Guide](docs/studio.md) | Graphical configuration and daily operation |
+| [Studio Architecture](docs/studio-architecture.md) | Application architecture and Core integration |
+| [Studio Interface](docs/studio-interface.md) | Graphical interface and interaction model |
+| [Studio Profiles](docs/studio-profiles.md) | Profile management and persistent configuration |
+| [Studio Device Integration](docs/studio-device.md) | Serial connection and physical device synchronization |
+| [Studio Runtime](docs/studio-runtime.md) | Automatic action execution and runtime lifecycle |
+| [Testing & Quality Assurance](docs/testing.md) | Automated testing and physical acceptance |
+| [Troubleshooting](docs/troubleshooting.md) | Diagnostic procedures and recovery strategies |
 
 ### Core Technical Documentation
 

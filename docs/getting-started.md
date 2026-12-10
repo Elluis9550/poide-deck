@@ -9,6 +9,7 @@
 
   <img src="https://img.shields.io/badge/Firmware-v0.4-C27850?style=for-the-badge">
   <img src="https://img.shields.io/badge/Core-v0.1.0-C38B68?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Studio-v0.1.0-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Platform-Windows_11-E5BA99?style=for-the-badge">
 
   <p><strong>Build. Learn. Document. Share.</strong></p>
@@ -31,8 +32,8 @@
 Welcome to POIDE Deck!
 
 This guide explains how to reproduce the Cardboard Edition
-hardware, upload the ESP32 firmware, install POIDE Deck Core
-and configure your first desktop automation actions.
+hardware, upload the ESP32 firmware and configure desktop
+automation actions using Studio or the independent Core CLI.
 
 POIDE Deck combines a physical input controller with a
 Python-based desktop automation engine.
@@ -41,8 +42,9 @@ The ESP32 detects button presses and manages navigation
 pages, while Core executes configurable actions on the
 host operating system.
 
-No programming experience is required to modify existing
-action assignments through JSON configuration files.
+No programming experience is required to edit action assignments
+using Studio. Manual JSON configuration remains available through
+the independent Core workflow.
 
 Basic electronics knowledge is recommended when assembling
 the physical device.
@@ -57,12 +59,12 @@ the physical device.
 | Configuration schema | Version 1 |
 | Validated platform | Windows 11 |
 | Validated Python version | 3.11.9 |
-| Graphical interface | Planned |
+| Graphical interface | Studio v0.1.0 |
 | Project status | Experimental, under active development |
 
 If you already have a functional POIDE Deck v0.4 device,
-you can proceed directly to the desktop software
-installation section.
+proceed directly to [Install and Run Studio](#install-and-run-studio)
+or the independent Core installation section.
 
 ---
 
@@ -114,10 +116,10 @@ programmed POIDE Deck device.
 - Python 3.11.
 - Git, recommended for obtaining the source code.
 - PowerShell or another compatible terminal.
-- A text editor for modifying JSON configurations.
+- A text editor if you intend to modify JSON configurations manually.
 
-POIDE Deck Core was developed and validated using
-Python 3.11.9 on Windows 11.
+POIDE Deck Core and Studio were validated using
+Python 3.11.9 on Windows 11. Studio uses PySide6 / Qt Quick 6.12.1.
 
 Linux and macOS compatibility have not been validated.
 
@@ -465,6 +467,50 @@ It is not a record of completed testing.
 
 ---
 
+## Install and Run Studio
+
+Studio is the graphical alternative to the standalone Core CLI.
+
+From the repository root, with Python 3.11 installed:
+
+```powershell
+py -3.11 -m venv studio/.venv
+
+& .\studio\.venv\Scripts\python.exe -m pip install -r studio/requirements.txt
+
+& .\studio\.venv\Scripts\python.exe studio/main.py
+```
+
+Studio loads Core components directly from the repository.
+A separate Core process is not required.
+
+### Configure and test your first action in Studio
+
+1. Select New and create a profile, or open an existing JSON profile.
+2. Select editing page 1 and action switch SW1.
+3. Choose Debug Log and enter a diagnostic message.
+4. Click Apply Action.
+5. Save the profile using the toolbar.
+6. Close Core CLI or Arduino Serial Monitor if either is using the port.
+7. Connect the ESP32 to the computer.
+8. Refresh the compatible port list, select the device and click Connect.
+9. Wait until the device reaches Ready.
+10. With the physical device on page 1, press SW1.
+11. Verify the execution result in Event Log.
+
+Actions execute automatically once the device is connected and Ready.
+
+The editing page does not change the physical device page.
+Use the physical navigation switches to select the desired page.
+
+To manage profiles, configure other actions or troubleshoot Studio,
+consult the [Studio documentation](studio.md).
+
+The following numbered sections describe the independent Core CLI
+workflow. Installing and running the CLI is not necessary to use Studio.
+
+---
+
 ## 9. Install POIDE Deck Core
 
 <img align="right" src="../assets/mascot/developer.png"
@@ -477,8 +523,8 @@ executing configured software actions.
 The current version is distributed as Python
 source code.
 
-A standalone installer and graphical interface
-are planned for future phases.
+Studio provides a graphical alternative to the independent Core CLI.
+Standalone application packaging and installation remain planned.
 
 <br clear="all">
 
@@ -1423,7 +1469,7 @@ Recommended practices:
 - Do not publish personal configuration files.
 - Avoid including sensitive arguments or local paths.
 - Review diagnostic logs before sharing them publicly.
-- Stop Core before modifying hardware connections.
+- Stop Core or disconnect Studio before modifying hardware connections.
 
 Core validates configuration structure and action
 parameters, but does not determine whether an
@@ -1442,30 +1488,21 @@ configuration encryption or execution sandboxing.
 
 ## 22. What Comes Next?
 
-POIDE Deck now consists of a functional
-hardware controller, ESP32 firmware and
-desktop automation engine.
+POIDE Deck now combines the physical controller, ESP32 firmware,
+Core desktop automation engine and Studio graphical application.
 
-The original firmware remains responsible for
-detecting physical input and managing navigation.
-
+The firmware detects physical input and manages navigation.
 It does not directly emulate a USB keyboard.
 
-Desktop automation is performed by POIDE Deck Core
-on the host computer.
+Desktop automation is performed on the host computer using Core,
+either through its independent CLI or through Studio.
 
-The following development phases are planned:
+Studio provides visual action assignment, JSON profiles, live device
+status and automatic execution when the device is connected and ready.
 
-### POIDE Deck Studio
+Studio v0.1.0 has successfully completed Phase 04 functional acceptance.
 
-- Graphical desktop interface.
-- Visual action assignment.
-- Page and button management.
-- Device connection management.
-- Configuration import and export.
-- User profiles.
-
-### Distribution and Expansion
+### Distribution and Expansion - Phase 05
 
 - Desktop application packaging.
 - Installation and distribution.
@@ -1473,10 +1510,6 @@ The following development phases are planned:
 - Community feedback.
 - Additional built-in actions.
 - Further expansion of the action architecture.
-
-Until Studio becomes available, users can configure
-their devices using local JSON files and the
-command-line interface.
 
 ---
 
@@ -1486,6 +1519,7 @@ command-line interface.
 | :--- | :--- |
 | [Main Project](../README.md) | Project overview and roadmap |
 | [POIDE Deck Core](../core/README.md) | Desktop software reference |
+| [POIDE Deck Studio](studio.md) | Graphical installation, profiles and operation |
 | [Hardware Documentation](hardware.md) | Hardware components and GPIO assignments |
 | [Firmware Documentation](firmware.md) | Firmware behavior and implementation |
 | [Serial Protocol](serial-protocol.md) | Device communication format |

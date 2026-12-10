@@ -9,6 +9,118 @@ The format is based on
 
 ## [Unreleased]
 
+## [studio-v0.1.0] - 2026-12-09
+
+### Added
+
+#### POIDE Deck Studio v0.1.0
+
+- Graphical desktop application built with PySide6 and Qt Quick.
+- Visual configuration of 90 action slots across 15 pages.
+- Action inspector with parameter editing and validation.
+- Support for all five built-in Core action types:
+  - `debug.log`
+  - `keyboard.press`
+  - `keyboard.hotkey`
+  - `application.launch`
+  - `browser.open`
+- Executable file selection and native application icon extraction.
+- Bounded application icon cache with fallback presentation.
+- JSON profile management compatible with Core schema version 1.
+- New, Open, Save, Save As and Duplicate profile operations.
+- Reactive profile state and unsaved-change indicators.
+- Unsaved-change, overwrite and application-close protection.
+- Compatible serial port discovery and manual port selection.
+- Background serial communication and structured event processing.
+- Firmware version and readiness indicators.
+- Physical page synchronization and binary LED indicators.
+- Independent physical navigation and visual editing.
+- Timestamped event log with execution feedback.
+- Background action execution through an independent action engine.
+- Bounded FIFO execution queue and isolated binding snapshots.
+- Automatic runtime activation when the device is connected and ready.
+- Controlled cancellation of pending actions.
+- Automated controller, service, profile, runtime and QML tests.
+
+### Changed
+
+- Integrated existing Core components into the graphical application.
+- Replaced temporary manual runtime activation with automatic execution.
+- Removed redundant graphical Import and Export operations.
+- Replaced the inactive profile selector with a profile name display.
+- Preserved the existing internal profile APIs.
+- Updated the English and Spanish project README files.
+- Preserved compatibility with Core v0.1.0 and firmware v0.4.
+
+### Fixed
+
+- Removed executable extensions from displayed application names.
+- Corrected the visual order of binary LED indicators.
+- Protected profile state against invalid assignments and file operations.
+- Improved recovery from connection failures and unexpected disconnections.
+- Prevented concurrent profile operations and serial connections.
+- Implemented controlled background worker shutdown.
+
+### Security
+
+- Reused Core action and configuration validation.
+- Prevented action execution before firmware readiness.
+- Prevented new executions after device disconnection.
+- Cancelled pending actions when relevant assignments or profiles change.
+- Preserved existing files unless overwrite authorization is granted.
+- Preserved the active profile when replacement operations fail.
+
+### Validation
+
+- Successfully passed 338 Studio automated test cases in the
+  regression recorded on December 9, 2026.
+- Preserved the Core baseline of 680 passing test cases.
+- Combined component baseline: 1018 passing automated tests.
+- Physically validated all five built-in action types.
+- Verified physical navigation, LED synchronization, profile changes,
+  connection recovery and controlled application shutdown.
+- Validated operation on Windows 11 with Python 3.11.9
+  and firmware v0.4.
+
+Physical acceptance results were reported by the maintainer.
+
+Final Phase 04 functional acceptance completed successfully on December 9, 2026.
+- Core regression: 680/680 automated tests passed.
+- Studio regression: 338/338 automated tests passed.
+- Combined baseline: 1018/1018 automated tests passed.
+- Final physical acceptance: 21/21 checks passed.
+- Dependency verification and Python compilation passed.
+
+### Known Limitations
+
+- Windows 11 is the only formally validated desktop platform.
+- Standalone packaging, installation and distribution remain pending.
+- Serial port reconnection requires user intervention.
+- Externally modified JSON profiles are not automatically reloaded.
+- Pending action cancellation does not forcibly interrupt an
+  already running action.
+- Configuration and serial device authentication are not implemented.
+- Desktop actions are not sandboxed.
+- Formal code coverage and performance benchmarks have not
+  been established.
+
+Core v0.1.0 and firmware v0.4 remain unchanged.
+
+### Release Documentation
+
+- [Studio application documentation](studio/README.md).
+- [Studio user guide](docs/studio.md).
+- [Studio architecture](docs/studio-architecture.md).
+- [Graphical interface reference](docs/studio-interface.md).
+- [Profile management](docs/studio-profiles.md).
+- [Device and serial integration](docs/studio-device.md).
+- [Runtime execution](docs/studio-runtime.md).
+- [Consolidated testing documentation](docs/testing.md).
+- [Consolidated troubleshooting](docs/troubleshooting.md).
+- [Updated AI usage declaration](AI-USAGE.md).
+
+## [core-v0.1.0]
+
 ### Added
 
 #### POIDE Deck Core v0.1.0

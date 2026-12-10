@@ -8,8 +8,9 @@
        alt="POIDE Deck">
 
   <img src="https://img.shields.io/badge/Core-v0.1.0-C27850?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Tests-680_Passed-2E7D32?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Test_Suites-14-C38B68?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Studio-v0.1.0-C38B68?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Tests-1018_Passed-2E7D32?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Core_Test_Suites-14-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Framework-pytest-E5BA99?style=for-the-badge&logo=pytest&logoColor=white">
   <img src="https://img.shields.io/badge/Platform-Windows_11-C27850?style=for-the-badge">
 
@@ -31,8 +32,11 @@
 <img align="right" src="../assets/mascot/debugger.png"
      width="180" alt="POIDE testing and debugging">
 
-POIDE Deck Core was developed using an incremental
-verification strategy throughout Phase 03.
+POIDE Deck uses an incremental verification strategy. Phase 03
+established the Core baseline, and Phase 04 expanded verification
+to the graphical Studio application.
+
+The following Phase 03 results are retained as historical evidence.
 
 Each functional milestone introduced new software
 capabilities together with manual verification,
@@ -88,6 +92,521 @@ and the desktop automation engine.
 | Final regression date | November 30, 2026 |
 | Formal code coverage | Not measured |
 | Independent certification | Not performed |
+
+---
+
+## Studio Testing - Phase 04
+
+### 1. Scope
+
+Phase 04 extended the POIDE Deck verification strategy
+to the graphical Studio application.
+
+Studio testing covers:
+
+- Core integration.
+- Visual action configuration.
+- Graphical components and reactive state.
+- Native executable icon extraction.
+- Persistent profile management.
+- Serial communication.
+- Physical device synchronization.
+- Background action execution.
+- Application lifecycle and error recovery.
+
+The existing Core regression suite was preserved
+throughout Studio development.
+
+### 2. Validated Environment
+
+| Property | Value |
+| :--- | :--- |
+| Studio version | v0.1.0 |
+| Core version | v0.1.0 |
+| Firmware | v0.4 |
+| Operating system | Windows 11 |
+| Python | 3.11.9 |
+| PySide6 | 6.12.1 |
+| Qt | 6.12.1 |
+| Testing framework | pytest 9.2.0 |
+| Reference hardware | Cardboard Edition |
+
+### 3. Verification Strategy
+
+Studio uses complementary verification approaches:
+
+- Manual component verification.
+- Automated Python unit tests.
+- Automated Python integration tests.
+- Real QML component tests.
+- Simulated serial communication.
+- Background runtime execution tests.
+- Isolated temporary configuration files.
+- Manual graphical acceptance.
+- Physical hardware acceptance.
+- Complete component regression testing.
+
+Automated and physical verification address different
+aspects of the application.
+
+Simulated communication tests do not replace physical
+hardware acceptance.
+
+### 4. Permanent Studio Test Modules
+
+The final module distribution is reconstructed from
+the recorded development and regression results.
+
+| Module | Test cases |
+| :--- | ---: |
+| test_studio_controller.py | 69 |
+| test_action_catalog.py | 28 |
+| test_executable_picker.py | 28 |
+| test_application_icons.py | 57 |
+| test_qml_integration.py | 24 |
+| test_qml_components.py | 30 |
+| test_profile_management.py | 42 |
+| test_device_integration.py | 36 |
+| test_runtime_integration.py | 24 |
+| **Total** | **338** |
+
+Nine permanent test modules cover the Studio implementation.
+
+### 5. Controller Verification
+
+Module:
+
+    studio/tests/test_studio_controller.py
+
+Recorded test cases: 69.
+
+Principal verification areas:
+
+- Controller initialization.
+- Core integration.
+- Registered action types.
+- Action slot identifiers.
+- Page and switch mapping.
+- Assignment validation.
+- Binding replacement.
+- Assignment removal.
+- Assigned-slot count.
+- Invalid-operation protection.
+- Reactive model notifications.
+
+### 6. Action Catalog Verification
+
+Module:
+
+    studio/tests/test_action_catalog.py
+
+Recorded test cases: 28.
+
+Principal verification areas:
+
+- Catalog structure.
+- Registered action compatibility.
+- Unique action identifiers.
+- Friendly action labels.
+- Keyboard catalog consistency.
+- Supported key validation.
+- Deterministic ordering.
+- Independent catalog snapshots.
+- Catalog-based assignment compatibility.
+
+### 7. Executable Picker Verification
+
+Module:
+
+    studio/tests/test_executable_picker.py
+
+Recorded test cases: 28.
+
+Principal verification areas:
+
+- Local file URL conversion.
+- Native path separators.
+- Whitespace and special characters.
+- Unicode filenames.
+- Nested directories.
+- Empty and invalid URLs.
+- Non-local URL rejection.
+- Assignment isolation.
+- Invalid path protection.
+
+### 8. Native Application Icon Verification
+
+Module:
+
+    studio/tests/test_application_icons.py
+
+Recorded test cases: 57.
+
+Principal verification areas:
+
+- Image provider identifiers.
+- UTF-8 path encoding.
+- Identifier round trips.
+- Requested-size normalization.
+- Native icon retrieval.
+- Cache reuse.
+- Independent cached variants.
+- File modification invalidation.
+- Bounded LRU cache behavior.
+- Cache clearing.
+- Missing executable handling.
+- Unsupported file extensions.
+- Direct network path rejection.
+- Invalid identifier handling.
+- Generic fallback presentation.
+- Real Windows executable icons.
+
+### 9. Python-QML Integration Verification
+
+Module:
+
+    studio/tests/test_qml_integration.py
+
+Recorded test cases: 24.
+
+Principal verification areas:
+
+- Controller property exposure.
+- Action and keyboard catalogs.
+- Reactive action slot updates.
+- Assignment and removal operations.
+- QVariant parameter conversion.
+- Core validation feedback.
+- Local executable path conversion.
+- Native image provider integration.
+- Fallback image loading.
+- Invalid replacement protection.
+
+### 10. Real QML Component Verification
+
+Module:
+
+    studio/tests/test_qml_components.py
+
+Recorded test cases: 30.
+
+Principal verification areas:
+
+- Loading real graphical components.
+- Shared theme availability.
+- Inspector validation.
+- Keyboard shortcut editing.
+- Invalid draft submission protection.
+- Applied configuration restoration.
+- Selection and draft isolation.
+- Action removal.
+- Visible tile creation.
+- Circular editing navigation.
+- Reactive tile presentation.
+- Plain-text action descriptions.
+- Native application icon presentation.
+- Executable picker filtering.
+- Stale selection protection.
+- File selection cancellation.
+
+### 11. Profile Management Verification
+
+Module:
+
+    studio/tests/test_profile_management.py
+
+Final recorded test cases: 42.
+
+The module initially contributed 43 cases.
+
+One redundant graphical profile-operation scenario
+was removed during final interface simplification.
+
+Existing internal profile operations were retained.
+
+Principal verification areas:
+
+- Profile initialization.
+- Dirty-state transitions.
+- Profile creation and loading.
+- Save and Save As.
+- Profile duplication.
+- Internal Import and Export operations.
+- File identity comparison.
+- Overwrite protection.
+- Unsaved-change handling.
+- Invalid configuration recovery.
+- Operation cancellation.
+- Graphical profile coordination.
+
+Qt-managed dialogs are used where appropriate to
+avoid interference from native Windows dialogs
+during automated verification.
+
+### 12. Device Integration Verification
+
+Module:
+
+    studio/tests/test_device_integration.py
+
+Recorded test cases: 36.
+
+Principal verification areas:
+
+- Compatible serial port discovery.
+- Natural ordering and duplicate removal.
+- Selection preservation.
+- Discovery failure and recovery.
+- Background device connection.
+- Concurrent connection rejection.
+- Unexpected device removal.
+- Reconnection.
+- Physical page synchronization across pages 1-15.
+- Firmware restart handling.
+- Structured action events.
+- Invalid and unknown serial events.
+- Event log timestamps.
+- Bounded history capacity.
+- Independent history snapshots.
+- Controlled shutdown.
+
+Communication dependencies are simulated so that
+the test module does not require physical hardware.
+
+### 13. Runtime Integration Verification
+
+Module:
+
+    studio/tests/test_runtime_integration.py
+
+Recorded test cases: 24.
+
+Principal verification areas:
+
+- Actual Core action execution.
+- Unassigned action handling.
+- Non-action event rejection.
+- Binding identifier consistency.
+- Background worker execution.
+- FIFO ordering.
+- Binding snapshot isolation.
+- Pending queue capacity.
+- Pending execution cancellation.
+- Failure recovery.
+- Runtime shutdown.
+- Automatic availability after firmware readiness.
+- Navigation event isolation.
+- Assignment synchronization.
+- Firmware restart recovery.
+- Disconnection and reconnection.
+- Profile replacement.
+- Execution feedback.
+
+### 14. Studio Regression Progression
+
+| Development stage | Passing tests |
+| :--- | ---: |
+| Controller baseline | 69 |
+| Action catalog and executable picker | 125 |
+| Native application icon provider | 182 |
+| Python-QML integration | 206 |
+| Real QML components | 236 |
+| Profile management | 279 |
+| Device integration | 315 |
+| Runtime integration | 339 |
+| Final interface simplification | 338 |
+
+These values represent successive regression baselines.
+
+They must not be added together.
+
+The reduction from 339 to 338 reflects removal of
+a redundant graphical test following interface
+simplification, not a failed regression.
+
+### 15. Selected Development Acceptance Sessions
+
+| Verification session | Reported passed checks |
+| :--- | ---: |
+| Visual model and icon acceptance | 10 |
+| Inspector validation and feedback | 15 |
+| Adverse inspector scenarios | 12 |
+| Integral visual assignment acceptance | 16 |
+| Profile state and dirty tracking | 15 |
+| Profile naming dialog | 15 |
+| Integrated profile workflow | 24 |
+| Application-close protection | 17 |
+
+These are selected development verification sessions.
+
+They include manual and scripted acceptance procedures
+and may revisit previously verified functionality.
+
+They are not additional permanent pytest test counts.
+
+### 16. Final Component Regression
+
+The final Phase 04 regression was executed on
+December 9, 2026.
+
+| Component | Passed | Failed | Duration |
+| :--- | ---: | ---: | ---: |
+| Core v0.1.0 | 680 | 0 | 1.41 s |
+| Studio v0.1.0 | 338 | 0 | 25.23 s |
+| **Total** | **1018** | **0** | **26.64 s** |
+
+The combined duration represents the sum of the
+reported component test durations.
+
+It is not an independently measured end-to-end
+application performance benchmark.
+
+Additional verification:
+
+- Dependency integrity: PASSED.
+- Python source compilation: PASSED.
+
+Recorded Core output:
+
+```text
+680 passed in 1.41s
+```
+
+Recorded Studio output:
+
+```text
+338 passed in 25.23s
+```
+
+Dependency verification output:
+
+```text
+No broken requirements found.
+```
+
+### 17. Final Physical Acceptance
+
+The project maintainer approved all 21 final physical
+acceptance checks.
+
+#### 17.1. Interface and profiles
+
+- [x] Studio starts without errors.
+- [x] Final toolbar presents the five supported profile operations.
+- [x] Profile creation, saving and opening work correctly.
+- [x] Unsaved configuration changes are protected.
+- [x] Native application icons display correctly.
+
+#### 17.2. Hardware and communication
+
+- [x] The physical device is detected and connected.
+- [x] Firmware v0.4 reaches Ready.
+- [x] NEXT and PREV operate correctly.
+- [x] Physical and virtual LED indicators match.
+- [x] The editing page remains independent.
+
+#### 17.3. Action execution
+
+- [x] Debug Log executes correctly.
+- [x] Individual keyboard input executes correctly.
+- [x] Keyboard shortcuts execute correctly.
+- [x] Application launching works correctly.
+- [x] Browser launching works correctly.
+- [x] Unassigned switches report UNASSIGNED.
+- [x] Actions execute automatically without manual activation.
+
+#### 17.4. Recovery and shutdown
+
+- [x] Profile changes update subsequent action execution.
+- [x] Disconnection prevents new executions.
+- [x] Reconnection restores execution after Ready.
+- [x] Studio closes correctly.
+
+| Acceptance group | Passed | Failed |
+| :--- | ---: | ---: |
+| Interface and profiles | 5 | 0 |
+| Hardware and communication | 5 | 0 |
+| Action execution | 7 | 0 |
+| Recovery and shutdown | 4 | 0 |
+| **Total** | **21** | **0** |
+
+### 18. Reproducing Studio Tests
+
+From the repository root:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m pip install -r studio/requirements-dev.txt
+
+& .\studio\.venv\Scripts\python.exe -m pytest -c studio/pytest.ini studio/tests -q
+```
+
+To collect tests without executing them:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m pytest -c studio/pytest.ini studio/tests --collect-only -q
+```
+
+To execute an individual test module:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m pytest -c studio/pytest.ini studio/tests/test_runtime_integration.py -v
+```
+
+Dependency verification:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe -m pip check
+```
+
+These commands are provided for future reproducibility.
+
+### 19. Verification Limitations
+
+The recorded results establish functional acceptance
+within the defined Phase 04 scope.
+
+They do not establish:
+
+- Complete absence of software defects.
+- Formal code coverage percentages.
+- Cross-platform compatibility.
+- Long-duration serial reliability.
+- Formal execution latency benchmarks.
+- Comprehensive stress-test results.
+- Independent security certification.
+- Independent hardware certification.
+
+All automated execution results were reported by
+the project maintainer.
+
+Physical acceptance was performed using the actual
+reference prototype.
+
+### 20. Phase 04 Quality Assessment
+
+```text
+Studio test modules:       9
+Studio automated tests:  338
+Core automated tests:    680
+Combined passing tests: 1018
+Failed tests:              0
+
+Final physical checks: 21/21
+Dependency integrity: PASSED
+Python compilation:  PASSED
+
+PHASE 04 TECHNICAL ACCEPTANCE: COMPLETED
+```
+
+Related documentation:
+
+- [Studio README](../studio/README.md)
+- [Studio User Guide](studio.md)
+- [Studio Architecture](studio-architecture.md)
+- [Studio Interface](studio-interface.md)
+- [Studio Profiles](studio-profiles.md)
+- [Studio Device Integration](studio-device.md)
+- [Studio Runtime](studio-runtime.md)
 
 ---
 
@@ -2998,7 +3517,7 @@ include:
 - Expanded malformed-input testing.
 - Configuration fuzz testing.
 - More extensive failure injection.
-- Automated testing of graphical interfaces.
+- Broader automated testing of graphical interfaces.
 
 These are potential quality improvements.
 
@@ -3006,24 +3525,15 @@ They are not implemented features
 or additional commitments in the
 official project roadmap.
 
-### Future Studio testing considerations
+### Further Studio testing considerations
 
-The planned POIDE Deck Studio
-interface may require additional
-verification of:
+Phase 04 introduced permanent automated tests for graphical
+components, configuration editing, profile management, background
+device communication, action execution and lifecycle coordination.
 
-- Graphical component behavior.
-- Configuration editing.
-- User-facing validation feedback.
-- Unsaved configuration changes.
-- Profile management.
-- Background device communication.
-- Interface responsiveness.
-- Application lifecycle coordination.
-
-The final Studio testing strategy
-will be established during the
-corresponding development phase.
+Broader coverage, cross-platform verification, long-duration
+communication tests and formal performance measurements remain
+potential future improvements.
 
 ---
 
@@ -3137,13 +3647,15 @@ For additional information, see the
 | [Hardware Documentation](hardware.md) | Physical reference design |
 | [Firmware Documentation](firmware.md) | Embedded behavior |
 | [Serial Protocol](serial-protocol.md) | Communication and event validation |
-| [Automated Test Directory](../core/tests/) | Test implementation |
+| [Automated Core Test Directory](../core/tests/) | Core test implementation |
+| [Studio Test Directory](../studio/tests/) | Studio test implementation |
+| [POIDE Deck Studio](studio.md) | Graphical application reference |
 | [Changelog](../CHANGELOG.md) | Development history |
 | [AI Usage Declaration](../AI-USAGE.md) | AI-assisted development transparency |
 | [Project Licensing](../LICENSING.md) | Licensing scope and conditions |
 
 The automated tests are part of the
-POIDE Deck Core source code provided
+POIDE Deck Core and Studio source code provided
 under the project's
 [MIT License](../LICENSE), subject to
 applicable licensing conditions and
