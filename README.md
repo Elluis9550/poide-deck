@@ -138,8 +138,10 @@ successfully completed final functional acceptance.
 
 ### Planned features
 
-- Desktop application packaging and distribution.
-- Additional built-in actions.
+- Background desktop operation.
+- Persistent application settings and automatic device recovery.
+- Standalone Windows application and installer.
+- Additional built-in actions in future development phases.
 
 ---
 
@@ -967,25 +969,26 @@ complete code coverage.
 - [x] Application and browser launchers
 - [x] Persistent JSON configuration
 
-**Status:** Completed.
 
 ### Phase 04 — POIDE Deck Studio
 
-- [x] 04.01 — Graphical User Interface
-- [x] 04.02 — Visual Action Assignment
-- [x] 04.03 — Persistent Configuration & Profile Management
-- [x] 04.04 — Device Connection & Serial Integration
-- [x] 04.05 — Runtime Action Execution
-- [x] 04.06 — Final Integration & Release
+- [x] Graphical user interface
+- [x] Visual action assignment
+- [x] Persistent configuration and profile management
+- [x] Device connection and serial integration
+- [x] Runtime action execution
+- [x] Final integration and release
+
+**Status:** Completed.
 
 ### Phase 05 — Distribution & Expansion
 
-- [ ] Desktop application packaging
-- [ ] Installation and distribution
-- [ ] Automated testing
-- [ ] Community feedback
-- [ ] Additional built-in actions
-- [ ] Extensible action architecture
+- [ ] Background operation and system tray integration
+- [ ] Application settings and session persistence
+- [ ] Standalone application packaging
+- [ ] Windows installer
+- [ ] Distribution validation
+- [ ] Release and distribution
 
 ### Current development status
 
@@ -995,13 +998,24 @@ complete code coverage.
 | Phase 02 — Documentation & Open Source | Completed |
 | Phase 03 — POIDE Deck Core | Completed |
 | Phase 04 — POIDE Deck Studio | Completed |
-| Phase 05 — Distribution & Expansion | Planned |
+| Phase 05 — Distribution & Expansion | In progress |
 
-Core-level automated testing and action extensibility
-have already been introduced during Phase 03.
+### Roadmap Evolution
 
-The corresponding Phase 05 objectives remain open
-for broader project-level validation and expansion.
+The development roadmap was revised on December 10, 2026,
+following the completion of POIDE Deck Studio v0.1.0.
+
+Several objectives originally planned for Phase 05 were
+introduced during earlier development phases, including
+automated testing and action extensibility.
+
+Phase 05 now prioritizes autonomous desktop operation,
+standalone packaging and Windows distribution.
+
+Additional actions and further extensibility remain
+planned for subsequent development phases.
+
+Community feedback continues throughout project development.
 
 ---
 

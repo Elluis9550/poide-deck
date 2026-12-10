@@ -140,8 +140,10 @@ completado satisfactoriamente su aceptación funcional final.
 
 ### Funcionalidades previstas
 
-- Empaquetado y distribución de la aplicación de escritorio.
-- Acciones integradas adicionales.
+- Ejecución de escritorio en segundo plano.
+- Configuración persistente y recuperación automática del dispositivo.
+- Aplicación autónoma e instalador para Windows.
+- Acciones integradas adicionales en futuras fases de desarrollo.
 
 ---
 
@@ -987,25 +989,25 @@ ni una medición completa de cobertura de código.
 - [x] Lanzadores de aplicaciones y navegador
 - [x] Configuración JSON persistente
 
-**Estado:** Completada.
-
 ### Fase 04 — POIDE Deck Studio
 
-- [x] 04.01 — Interfaz gráfica
-- [x] 04.02 — Asignación visual de acciones
-- [x] 04.03 — Configuración persistente y gestión de perfiles
-- [x] 04.04 — Conexión del dispositivo e integración serial
-- [x] 04.05 — Ejecución de acciones
-- [x] 04.06 — Integración final y lanzamiento
+- [x] Interfaz gráfica de escritorio
+- [x] Asignación visual de acciones
+- [x] Configuración persistente y gestión de perfiles
+- [x] Conexión del dispositivo e integración serial
+- [x] Ejecución de acciones
+- [x] Integración final y lanzamiento
+
+**Estado:** Completada.
 
 ### Fase 05 — Distribución y expansión
 
-- [ ] Empaquetado de la aplicación de escritorio
-- [ ] Instalación y distribución
-- [ ] Pruebas automatizadas
-- [ ] Retroalimentación de la comunidad
-- [ ] Acciones integradas adicionales
-- [ ] Arquitectura de acciones extensible
+- [ ] Ejecución en segundo plano e integración con la bandeja del sistema
+- [ ] Configuración de la aplicación y persistencia de sesión
+- [ ] Empaquetado de la aplicación autónoma
+- [ ] Instalador para Windows
+- [ ] Validación de la distribución
+- [ ] Lanzamiento y distribución
 
 ### Estado actual del desarrollo
 
@@ -1015,14 +1017,25 @@ ni una medición completa de cobertura de código.
 | Fase 02 — Documentación y código abierto | Completada |
 | Fase 03 — POIDE Deck Core | Completada |
 | Fase 04 — POIDE Deck Studio | Completada |
-| Fase 05 — Distribución y expansión | Prevista |
+| Fase 05 — Distribución y expansión | En desarrollo |
 
-Las pruebas automatizadas y la extensibilidad de acciones
-a nivel de Core ya fueron introducidas durante la fase 03.
+### Evolución del roadmap
 
-Los objetivos correspondientes de la fase 05 permanecen
-pendientes para una validación y expansión más amplias
-del proyecto.
+El roadmap de desarrollo fue revisado el 10 de diciembre
+de 2026, tras la finalización de POIDE Deck Studio v0.1.0.
+
+Varios objetivos originalmente previstos para la Fase 05
+fueron incorporados durante fases anteriores, incluyendo
+las pruebas automatizadas y la extensibilidad de acciones.
+
+La Fase 05 prioriza ahora la operación autónoma de escritorio,
+el empaquetado independiente y la distribución para Windows.
+
+Las acciones adicionales y la ampliación de la extensibilidad
+permanecen previstas para fases posteriores de desarrollo.
+
+La retroalimentación de la comunidad continúa durante
+todo el desarrollo del proyecto.
 
 ---
 
