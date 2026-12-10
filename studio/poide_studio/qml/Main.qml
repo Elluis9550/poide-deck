@@ -1,5 +1,6 @@
 
 import QtQuick
+import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -29,6 +30,14 @@ ApplicationWindow {
 
     property bool closeAuthorized: false
     property bool closeScheduled: false
+
+    // Background operation is enabled only when
+    // the native system tray is available.
+
+    property bool backgroundModeEnabled: false
+    property bool explicitExitRequested: false
+
+    property int backgroundRestoreVisibility: Window.Windowed
 
     property var pendingOverwriteRequest: null
 
@@ -93,6 +102,19 @@ ApplicationWindow {
             || overwriteConfirmationDialog.visible
         ) {
             closeEvent.accepted = false
+
+            return
+        }
+
+        if (
+            backgroundModeEnabled
+            && !explicitExitRequested
+        ) {
+            closeEvent.accepted = false
+
+            backgroundRestoreVisibility = window.visibility
+
+            window.hide()
 
             return
         }
@@ -357,6 +379,28 @@ ApplicationWindow {
             operation,
             result
         )
+    }
+
+    function restoreFromBackground() {
+        if (backgroundRestoreVisibility === Window.Maximized) {
+            window.showMaximized()
+        } else if (
+            backgroundRestoreVisibility === Window.FullScreen
+        ) {
+            window.showFullScreen()
+        } else {
+            window.showNormal()
+        }
+    }
+
+    function requestApplicationExit() {
+        explicitExitRequested = true
+
+        try {
+            window.close()
+        } finally {
+            explicitExitRequested = false
+        }
     }
 
     function scheduleApprovedClose() {
