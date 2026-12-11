@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Hardware-ESP32-C38B68?style=for-the-badge&logo=espressif&logoColor=white">
   <img src="https://img.shields.io/badge/Python-3.11-E5BA99?style=for-the-badge&logo=python&logoColor=white">
   <img src="https://img.shields.io/badge/Platform-Windows_11-C27850?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Tests-1018_Passed-2E7D32?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Tests-1474_Passed-2E7D32?style=for-the-badge">
   <img src="https://img.shields.io/badge/License-MIT-E5BA99?style=for-the-badge">
   <img src="https://img.shields.io/badge/Status-In_Development-C27850?style=for-the-badge">
 
@@ -49,8 +49,15 @@ El proyecto contempla tres componentes complementarios:
 - **POIDE Deck Studio:** aplicación gráfica para configurar perfiles,
   gestionar el dispositivo y ejecutar acciones.
 
-Los tres componentes son funcionales. Studio v0.1.0 ha
-completado satisfactoriamente su aceptación funcional final.
+Los tres componentes son funcionales.
+
+POIDE Deck Studio v0.1.0 ha completado su implementación gráfica,
+integración con el dispositivo, operación autónoma de escritorio
+y validación técnica de distribución para Windows.
+
+La aplicación dispone de una distribución autónoma y un instalador
+que permiten utilizar Studio sin instalar Python ni configurar
+manualmente sus dependencias.
 
 <br clear="all">
 
@@ -138,12 +145,51 @@ completado satisfactoriamente su aceptación funcional final.
 - Ejecución automática cuando el dispositivo está conectado y Ready.
 - Página de edición independiente de la navegación física.
 
-### Funcionalidades previstas
+### Operación autónoma de escritorio
 
-- Ejecución de escritorio en segundo plano.
-- Configuración persistente y recuperación automática del dispositivo.
-- Aplicación autónoma e instalador para Windows.
-- Acciones integradas adicionales en futuras fases de desarrollo.
+- Integración nativa con la bandeja del sistema.
+- Ejecución de acciones con la ventana principal oculta.
+- Restauración de la ventana desde la bandeja.
+- Prevención de instancias duplicadas.
+- Activación de la instancia existente.
+- Protección de perfiles con cambios no guardados.
+- Liberación controlada de recursos durante la salida definitiva.
+
+### Preferencias persistentes de la aplicación
+
+- Configuración gráfica de las preferencias de Studio.
+- Inicio automático con Windows.
+- Inicio opcional en segundo plano.
+- Recuperación del último perfil utilizado.
+- Selección de un perfil predeterminado.
+- Inicio con un perfil vacío.
+- Conexión automática del dispositivo.
+- Reconexión automática con intervalos progresivos.
+- Identificación persistente del dispositivo USB.
+- Respeto de las desconexiones intencionales.
+- Restauración de preferencias predeterminadas.
+
+### Distribución para Windows
+
+- Aplicación autónoma empaquetada mediante PyInstaller.
+- Instalador para Windows x64 desarrollado con Inno Setup.
+- Instalación por usuario sin privilegios administrativos.
+- Asistente de instalación en inglés y español.
+- Accesos directos en el menú Inicio y escritorio.
+- Integración con las aplicaciones instaladas de Windows.
+- Migración del registro de inicio automático.
+- Conservación de preferencias y perfiles personales.
+- Desinstalación controlada.
+- Distribución optimizada de dependencias.
+- Inclusión de licencias y avisos de terceros.
+- Validación de instalación sin conexión en Windows Sandbox.
+
+### Desarrollo futuro
+
+- Acciones integradas adicionales.
+- Ampliación de las capacidades de automatización.
+- Validación en plataformas adicionales.
+- Mejoras derivadas de la retroalimentación de la comunidad.
 
 ---
 
@@ -342,7 +388,12 @@ simultáneamente al mismo puerto serial.
 | Configuración | JSON | Implementado |
 | Pruebas automatizadas | pytest / unittest.mock | Implementado |
 | Interfaz de escritorio | PySide6 / Qt Quick (QML) | Implementado |
-| Distribución | Empaquetado de aplicación de escritorio | Previsto |
+| Preferencias de aplicación | JSON / Qt | Implementado |
+| Operación en segundo plano | Qt System Tray | Implementado |
+| Instancia única | Qt Local IPC | Implementado |
+| Inicio con Windows | Registro de Windows | Implementado |
+| Distribución autónoma | PyInstaller 6.22.3 | Implementado |
+| Instalador de Windows | Inno Setup 6.7.3 | Validado |
 
 ### Compatibilidad con plataformas
 
@@ -416,8 +467,14 @@ de automatización de escritorio.
 Durante la etapa actual de desarrollo, el núcleo de escritorio
 se distribuye como código fuente de Python.
 
-Studio está disponible como código fuente de Python. El empaquetado
-y la instalación independiente quedan previstos para la Fase 05.
+POIDE Deck Studio dispone de tres modalidades de ejecución:
+
+- Aplicación instalada mediante el asistente de Windows.
+- Distribución autónoma ejecutable.
+- Ejecución desde el código fuente para desarrollo.
+
+Las dos primeras modalidades incluyen Python, Qt y las
+dependencias necesarias para ejecutar Studio.
 
 ### Requisitos previos
 
@@ -429,7 +486,13 @@ y la instalación independiente quedan previstos para la Fase 05.
 - Arduino IDE y paquete de soporte para placas ESP32,
   si es necesario instalar el firmware.
 
-**Software de escritorio:**
+**Aplicación instalada o autónoma:**
+
+- Windows 11 x64.
+- Controladores USB serial correspondientes al dispositivo.
+- No requiere instalar Python, Git ni PySide6.
+
+**Ejecución desde el código fuente:**
 
 - Windows 11.
 - Python 3.11, siendo Python 3.11.9 la versión validada.
@@ -437,6 +500,90 @@ y la instalación independiente quedan previstos para la Fase 05.
 - Controladores USB serial correspondientes.
 
 <br clear="all">
+
+### Instalación rápida de POIDE Deck Studio
+
+Los instaladores de las versiones publicadas se distribuirán
+mediante la sección de versiones del repositorio:
+
+[GitHub Releases](https://github.com/Elluis9550/poide-deck/releases)
+
+Una vez disponible el instalador correspondiente:
+
+1. Descarga `POIDE-Deck-Setup.exe`.
+2. Comprueba la integridad del archivo mediante SHA256.
+3. Ejecuta el asistente de instalación.
+4. Selecciona el idioma.
+5. Revisa la licencia del proyecto.
+6. Selecciona el directorio de instalación.
+7. Configura los accesos directos deseados.
+8. Completa la instalación.
+9. Ejecuta POIDE Deck Studio.
+
+El directorio de instalación predeterminado es:
+
+```text
+%LOCALAPPDATA%\Programs\POIDE Deck Studio
+```
+
+La instalación se realiza por usuario y no requiere
+privilegios administrativos.
+
+Los ejecutables del proyecto no disponen actualmente de
+firma digital Authenticode. Comprueba siempre la procedencia
+y la integridad del instalador antes de ejecutarlo.
+
+### Ejecución autónoma
+
+La distribución autónoma utiliza una estructura de directorio
+que contiene el ejecutable y sus recursos internos:
+
+```text
+POIDE Deck Studio/
+├── POIDE Deck Studio.exe
+└── _internal/
+```
+
+La estructura completa debe conservarse al trasladar la
+aplicación a otro directorio.
+
+No es necesario instalar Python ni configurar manualmente
+las bibliotecas de Qt.
+
+### Primera sesión de Studio
+
+1. Abre POIDE Deck Studio.
+2. Conecta el dispositivo mediante USB.
+3. Selecciona el puerto serial correspondiente.
+4. Establece la conexión.
+5. Espera a que el dispositivo alcance el estado `Ready`.
+6. Configura y guarda un perfil personal.
+7. Verifica la ejecución de una acción física.
+8. Configura las preferencias de inicio y recuperación si lo deseas.
+
+Studio también puede utilizarse sin un dispositivo conectado
+para preparar y editar perfiles.
+
+Las preferencias se almacenan independientemente del directorio
+de instalación:
+
+```text
+%LOCALAPPDATA%\POIDE\POIDE Deck Studio\settings.json
+```
+
+### Documentación de instalación
+
+- [Distribución autónoma](docs/distribution.md).
+- [Instalador para Windows](docs/windows-installer.md).
+- [Preferencias de Studio](docs/studio-settings.md).
+- [Operación en segundo plano](docs/studio-background.md).
+- [Conexión automática](docs/device-connection.md).
+
+### Reproducción del hardware y ejecución desde código fuente
+
+Los siguientes pasos describen el procedimiento de desarrollo,
+reproducción del hardware y ejecución directa de los componentes
+del proyecto.
 
 ### 1. Clonar el repositorio
 
@@ -602,7 +749,7 @@ Para consultar instrucciones adicionales:
 
 ---
 
-### 9. Ejecutar POIDE Deck Studio
+### 9. Ejecutar POIDE Deck Studio desde el código fuente
 
 Desde la raíz del repositorio:
 
@@ -898,10 +1045,24 @@ Resultado registrado de la regresión final:
 
 ### Pruebas de Studio
 
-La última regresión de Studio registró 338 pruebas aprobadas
-el 9 de diciembre de 2026. Core conserva 680 pruebas aprobadas.
+La regresión final de la Fase 04 registró 338 pruebas
+aprobadas de Studio y 680 pruebas aprobadas de Core.
 
-Total acumulado por componente: **1018 pruebas aprobadas**.
+Durante la Fase 05, Studio amplió su cobertura automatizada
+para incluir operación en segundo plano, preferencias,
+recuperación de sesión, conexión automática, empaquetado
+e integración del instalador.
+
+La última regresión integral registrada alcanzó:
+
+| Componente | Pruebas aprobadas |
+| :--- | ---: |
+| POIDE Deck Core | 680 |
+| POIDE Deck Studio | 794 |
+| **Total** | **1474** |
+
+Las pruebas existentes de Core permanecieron aprobadas
+sin modificaciones en su código de producción.
 
 Desde la raíz del repositorio, utilizando el entorno virtual de Studio:
 
@@ -920,6 +1081,61 @@ La aceptación final de la Fase 04 se completó satisfactoriamente:
 - Total acumulado: 1018/1018 pruebas automatizadas aprobadas.
 - Aceptación física final: 21/21 comprobaciones aprobadas.
 - Verificación de dependencias y compilación de Python aprobadas.
+
+### Evolución de las pruebas durante la Fase 05
+
+| Hito | Studio | Core | Total |
+| :--- | ---: | ---: | ---: |
+| Regresión final de la Fase 04 | 338 | 680 | 1018 |
+| Operación en segundo plano | 391 | 680 | 1071 |
+| Preferencias y persistencia de sesión | 683 | 680 | 1363 |
+| Empaquetado autónomo | 727 | 680 | 1407 |
+| Instalador para Windows | 794 | 680 | 1474 |
+
+La última regresión integral también confirmó:
+
+- Ausencia de dependencias incompatibles mediante `pip check`.
+- Compilación satisfactoria de los módulos Python.
+- Conservación del código de producción de Core y firmware.
+
+### Validación de la distribución
+
+La distribución fue evaluada mediante ejecución autónoma,
+instalación local y entornos aislados de Windows Sandbox.
+
+| Validación | Resultado |
+| :--- | :---: |
+| Instalación original en Windows Sandbox | 15/15 |
+| Distribución mínima optimizada | 11/11 |
+| Renderizado Direct3D y WARP | 2/2 |
+| Instalador optimizado en Windows Sandbox | 10/10 |
+| **Total** | **38/38** |
+
+La validación en Windows Sandbox incluyó la instalación
+sin conexión a Internet y sin un entorno Python preinstalado.
+
+Las comprobaciones físicas del ESP32 fueron realizadas
+en el equipo anfitrión. No se atribuyen a Windows Sandbox
+pruebas de comunicación USB física.
+
+### Optimización de la distribución
+
+| Métrica | Original | Optimizada |
+| :--- | ---: | ---: |
+| Distribución autónoma | 427.54 MiB | 137.47 MiB |
+| Instalador | 115.32 MiB | 33.55 MiB |
+| Archivos de distribución | 2987 | 2161 |
+| Tiempo de compilación del instalador | 80.24 s | 22.28 s |
+
+La optimización redujo aproximadamente un 67.85 % el tamaño
+de la distribución autónoma y un 70.91 % el tamaño
+del instalador.
+
+Los recursos gráficos, la ejecución de acciones y las funciones
+principales de Studio se conservaron.
+
+Consulta la [validación de distribución](docs/distribution-validation.md)
+para conocer el alcance de las pruebas y las limitaciones registradas.
 
 ### Validación con hardware real
 
@@ -998,16 +1214,16 @@ ni una medición completa de cobertura de código.
 - [x] Ejecución de acciones
 - [x] Integración final y lanzamiento
 
-**Estado:** Completada.
-
 ### Fase 05 — Distribución y expansión
 
-- [ ] Ejecución en segundo plano e integración con la bandeja del sistema
-- [ ] Configuración de la aplicación y persistencia de sesión
-- [ ] Empaquetado de la aplicación autónoma
-- [ ] Instalador para Windows
-- [ ] Validación de la distribución
-- [ ] Lanzamiento y distribución
+- [x] Ejecución en segundo plano e integración con la bandeja del sistema
+- [x] Configuración de la aplicación y persistencia de sesión
+- [x] Empaquetado de la aplicación autónoma
+- [x] Instalador para Windows
+- [x] Validación de la distribución
+- [x] Lanzamiento y distribución
+
+**Estado:** Completada.
 
 ### Estado actual del desarrollo
 
@@ -1017,7 +1233,7 @@ ni una medición completa de cobertura de código.
 | Fase 02 — Documentación y código abierto | Completada |
 | Fase 03 — POIDE Deck Core | Completada |
 | Fase 04 — POIDE Deck Studio | Completada |
-| Fase 05 — Distribución y expansión | En desarrollo |
+| Fase 05 — Distribución y expansión | Completada |
 
 ### Evolución del roadmap
 
@@ -1028,8 +1244,15 @@ Varios objetivos originalmente previstos para la Fase 05
 fueron incorporados durante fases anteriores, incluyendo
 las pruebas automatizadas y la extensibilidad de acciones.
 
-La Fase 05 prioriza ahora la operación autónoma de escritorio,
-el empaquetado independiente y la distribución para Windows.
+La Fase 05 estableció la operación autónoma de escritorio,
+la persistencia de preferencias, la recuperación automática
+del dispositivo, el empaquetado independiente y la distribución
+mediante un instalador para Windows.
+
+La validación técnica de estos componentes fue completada.
+
+El cierre documental y la preparación de la publicación
+definitiva permanecen separados de la implementación completada.
 
 Las acciones adicionales y la ampliación de la extensibilidad
 permanecen previstas para fases posteriores de desarrollo.
@@ -1048,9 +1271,18 @@ Las limitaciones actuales incluyen:
 
 - Windows 11 es la única plataforma de escritorio validada.
 - POIDE Deck Core requiere un entorno de Python.
-- No existe un instalador independiente ni una aplicación
-  de escritorio empaquetada.
-- La reconexión del puerto serial requiere intervención del usuario.
+- La distribución autónoma y el instalador están dirigidos
+  a Windows x64.
+- Los ejecutables propios del proyecto no disponen actualmente
+  de firma digital Authenticode.
+- La detección del dispositivo requiere los controladores USB
+  serial correspondientes.
+- La reconexión automática requiere una identidad USB reconocible
+  y una configuración compatible.
+- La validación en Windows Sandbox no sustituye las pruebas
+  físicas en equipos independientes.
+- La compatibilidad con configuraciones gráficas y hardware
+  adicionales requiere validación complementaria.
 - La detección de candidatos USB serial no autentica
   el dispositivo.
 - Core CLI ejecuta acciones de forma síncrona; Studio utiliza un
@@ -1096,7 +1328,7 @@ continúe evolucionando.
 
 | Problema | Posible solución |
 | :--- | :--- |
-| Python no está disponible | Instala Python y verifica su configuración en PATH |
+| Python no está disponible | Utiliza Studio instalado o instala Python si ejecutas el código fuente |
 | Faltan dependencias de Python | Activa el entorno virtual e instala las dependencias |
 | No se detecta un dispositivo compatible | Comprueba la conexión o especifica `--port` manualmente |
 | Acceso denegado al puerto serial | Cierra el monitor serial de Arduino y otras aplicaciones seriales |
@@ -1104,7 +1336,7 @@ continúe evolucionando.
 | Acción sin asignación | Agrega una asignación al identificador de acción correspondiente |
 | No se puede iniciar una aplicación | Verifica la ruta o disponibilidad del ejecutable |
 | Un atajo de teclado no funciona | Comprueba la aplicación con el foco activo y el contexto del teclado |
-| Dispositivo desconectado | Studio: actualiza los puertos y reconecta; Core CLI: reconecta y reinicia |
+| Dispositivo desconectado | Studio: verifica la reconexión automática o conecta manualmente; Core CLI: reconecta y reinicia |
 | Se activa la protección failsafe del teclado | Aleja el cursor de la esquina de la pantalla y vuelve a intentarlo |
 
 Para información detallada, consulta:
@@ -1160,6 +1392,48 @@ Sí. Studio v0.1.0 permite configurar visualmente los 90 espacios,
 gestionar perfiles JSON, conectar el dispositivo y ejecutar acciones
 desde los botones físicos. Core conserva su interfaz de línea de comandos.
 
+### ¿Necesito Python para utilizar Studio?
+
+No. La aplicación autónoma y el instalador incluyen
+el entorno de ejecución y las dependencias necesarias.
+
+Python únicamente es necesario para ejecutar el código
+fuente o trabajar directamente con POIDE Deck Core.
+
+### ¿Puede Studio funcionar con su ventana cerrada?
+
+Sí. Cuando la integración con la bandeja del sistema
+está disponible, Studio puede ocultar su ventana y
+continuar ejecutando las acciones del dispositivo.
+
+Para finalizar completamente la aplicación se utiliza
+la opción de salida de la bandeja.
+
+### ¿Puede Studio iniciarse automáticamente con Windows?
+
+Sí. Esta función puede habilitarse o deshabilitarse
+desde las preferencias de la aplicación.
+
+También es posible configurar el inicio en segundo plano
+sin mostrar la ventana principal.
+
+### ¿Studio puede reconectar automáticamente el dispositivo?
+
+Sí. La recuperación automática puede habilitarse desde
+las preferencias de Studio.
+
+La aplicación utiliza la identidad USB conocida del dispositivo
+para evitar conexiones ambiguas y respeta las desconexiones
+intencionales realizadas por el usuario.
+
+### ¿Desinstalar Studio elimina mis perfiles personales?
+
+No, siempre que los perfiles estén almacenados fuera
+del directorio de instalación.
+
+El desinstalador conserva los archivos personales y las
+preferencias de aplicación almacenadas por separado.
+
 ### ¿Puedo configurar los 90 espacios de acción?
 
 Sí. El formato de configuración JSON admite hasta
@@ -1181,9 +1455,13 @@ Los mecanismos de comunicación serial, automatización
 de teclado, lanzamiento de aplicaciones locales y
 configuración funcionan localmente.
 
-Puede requerirse acceso a Internet para instalar
-inicialmente las dependencias y ejecutar acciones
-relacionadas con recursos en línea.
+La instalación de la distribución autónoma de Studio
+ha sido validada sin conexión a Internet.
+
+Puede requerirse acceso a Internet para descargar el
+instalador, obtener dependencias de desarrollo, instalar
+controladores o ejecutar acciones relacionadas con
+recursos en línea.
 
 ### ¿Puedo crear mis propios tipos de acciones?
 
@@ -1236,8 +1514,22 @@ que hayas revisado previamente.
 | [Perfiles de Studio](docs/studio-profiles.md) | Gestión de perfiles y configuración persistente |
 | [Integración del dispositivo](docs/studio-device.md) | Conexión serial y sincronización del dispositivo físico |
 | [Ejecución de acciones](docs/studio-runtime.md) | Ejecución automática y ciclo de vida del runtime |
+| [Operación en segundo plano](docs/studio-background.md) | Bandeja del sistema, instancia única y ciclo de vida |
+| [Preferencias de Studio](docs/studio-settings.md) | Configuración persistente y recuperación de sesión |
+| [Conexión del dispositivo](docs/device-connection.md) | Conexión y reconexión automáticas |
 | [Pruebas y aseguramiento de calidad](docs/testing.md) | Pruebas automatizadas y aceptación física |
 | [Solución de problemas](docs/troubleshooting.md) | Procedimientos de diagnóstico y recuperación |
+
+### Documentación de distribución e instalación
+
+| Documento | Descripción |
+| :--- | :--- |
+| [Distribución autónoma](docs/distribution.md) | Empaquetado, recursos y dependencias |
+| [Instalador para Windows](docs/windows-installer.md) | Instalación, actualización y desinstalación |
+| [Validación de distribución](docs/distribution-validation.md) | Pruebas, optimización y resultados |
+| [Licencias del proyecto](LICENSING.md) | Política de licenciamiento y distribución |
+| [Avisos de terceros](licenses/THIRD-PARTY-NOTICES.md) | Componentes y licencias de terceros |
+| [Documentación LGPL de Qt](licenses/QT-LGPL-COMPLIANCE.md) | Disponibilidad del código fuente y reemplazo de bibliotecas |
 
 ### Documentación técnica de Core
 
@@ -1372,6 +1664,24 @@ a sus respectivas licencias.
 
 Para más información, consulta el
 [licenciamiento del proyecto](LICENSING.md).
+
+---
+
+### Distribución de componentes de terceros
+
+La distribución de Studio incorpora los avisos de terceros,
+materiales de atribución y textos de licencia recopilados
+durante la preparación de la distribución.
+
+Los materiales correspondientes al código fuente de Qt,
+PySide6 y Shiboken6 han sido recopilados para acompañar
+las distribuciones públicas aplicables.
+
+Consulta:
+
+- [Política de licenciamiento](LICENSING.md).
+- [Avisos de terceros](licenses/THIRD-PARTY-NOTICES.md).
+- [Documentación LGPL de Qt](licenses/QT-LGPL-COMPLIANCE.md).
 
 ---
 

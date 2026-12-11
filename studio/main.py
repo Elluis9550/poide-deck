@@ -3,18 +3,18 @@
 
 import sys
 import logging
-from pathlib import Path
 
-from PySide6.QtCore import QUrl, Qt
+from PySide6.QtCore import QUrl, Qt, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtWidgets import QApplication
 
 
-STUDIO_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = STUDIO_DIR.parent
-BRANDING_DIR = PROJECT_ROOT / "assets" / "branding"
+from poide_studio.runtime_paths import (
+    application_icon_path,
+    main_qml_path,
+)
 
 
 def main() -> int:
@@ -72,7 +72,51 @@ def main() -> int:
 
     logging.info("Primary Studio instance acquired")
 
-    icon_path = BRANDING_DIR / "logo-deck.png"
+    # ========================================
+    # INSTALLER STARTUP SYNCHRONIZATION
+    # ========================================
+
+    if "--sync-startup-registration" in sys.argv:
+        try:
+            if not getattr(sys, "frozen", False):
+                return 1
+
+            from poide_studio.application_settings_service import (
+                ApplicationSettingsService,
+            )
+
+            from poide_studio.windows_startup_service import (
+                WindowsStartupService,
+            )
+
+            settings = ApplicationSettingsService().load()
+            startup = WindowsStartupService()
+
+            if not startup.available:
+                return 1
+
+            startup.set_enabled(
+                settings.start_with_windows
+            )
+
+            logging.info(
+                "Windows startup registration synchronized"
+            )
+
+            return 0
+
+        except Exception:
+            logging.exception(
+                "Windows startup synchronization failed"
+            )
+
+            return 1
+
+        finally:
+            instance_service.stop()
+
+
+    icon_path = application_icon_path()
 
     if icon_path.is_file():
         app.setWindowIcon(QIcon(str(icon_path)))
@@ -117,6 +161,62 @@ def main() -> int:
     )
 
     # ========================================
+    # APPLICATION SETTINGS AND SESSION
+    # ========================================
+
+    from poide_studio.controllers.settings_controller import (
+        SettingsController,
+    )
+
+    from poide_studio.session_service import (
+        SessionService,
+    )
+
+    try:
+        settings_controller = SettingsController(
+            parent=engine,
+        )
+
+        session_service = SessionService(
+            controller,
+            settings_controller,
+            parent=engine,
+        )
+
+        engine.rootContext().setContextProperty(
+            "settingsController",
+            settings_controller,
+        )
+
+        logging.info("Application settings initialized")
+
+        if settings_controller.error:
+            logging.warning(
+                "Application settings recovery: %s",
+                settings_controller.error,
+            )
+
+        startup_profile_ok = session_service.restoreProfile()
+
+        if startup_profile_ok:
+            logging.info("Startup profile initialization completed")
+        else:
+            logging.warning(
+                "Startup profile unavailable; "
+                "empty workspace retained"
+            )
+
+    except Exception:
+        logging.exception(
+            "Application settings initialization failed"
+        )
+
+        controller._shutdown_device()
+        instance_service.stop()
+
+        return 1
+
+    # ========================================
     # NATIVE APPLICATION ICON PROVIDER
     # ========================================
 
@@ -149,12 +249,17 @@ def main() -> int:
     # QML INITIALIZATION
     # ========================================
 
-    qml_file = (
-        STUDIO_DIR
-        / "poide_studio"
-        / "qml"
-        / "Main.qml"
+    qml_file = main_qml_path()
+
+    start_in_background = (
+        settings_controller.settings.start_in_background
+        and startup_profile_ok
+        and not settings_controller.error
     )
+
+    engine.setInitialProperties({
+        "initiallyVisible": not start_in_background,
+    })
 
     engine.load(QUrl.fromLocalFile(str(qml_file)))
 
@@ -293,15 +398,55 @@ def main() -> int:
         logging.info("System tray service initialized")
         logging.info("Background operation enabled")
 
+        if start_in_background:
+            logging.info("Studio started in the system tray")
+
     else:
         window.setProperty(
             "backgroundModeEnabled",
             False,
         )
 
+        if start_in_background:
+            window.showNormal()
+
         logging.warning(
             "System tray unavailable; "
             "standard window operation retained"
+        )
+
+    # ========================================
+    # AUTOMATIC DEVICE CONNECTION
+    # ========================================
+
+    from poide_studio.device_connection_service import (
+        DeviceConnectionService,
+    )
+
+    connection_service = DeviceConnectionService(
+        controller,
+        settings_controller,
+        parent=engine,
+    )
+
+    app.aboutToQuit.connect(
+        connection_service.stop
+    )
+
+    if startup_profile_ok and not settings_controller.error:
+        if settings_controller.settings.auto_connect:
+            QTimer.singleShot(
+                0,
+                connection_service.connectAutomatically,
+            )
+
+            logging.info(
+                "Automatic device connection scheduled"
+            )
+    else:
+        logging.warning(
+            "Automatic device connection skipped "
+            "because startup recovery failed"
         )
 
     print("[INFO] POIDE Deck Studio initialized")

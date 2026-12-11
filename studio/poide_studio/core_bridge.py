@@ -2,22 +2,23 @@
 """Integration bridge between POIDE Deck Studio and Core."""
 
 import sys
-from pathlib import Path
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CORE_DIR = PROJECT_ROOT / "core"
+from .runtime_paths import is_packaged, resource_root
 
 
-if not (CORE_DIR / "poide_core" / "__init__.py").is_file():
-    raise ImportError(
-        f"POIDE Deck Core was not found at: {CORE_DIR}"
-    )
+if not is_packaged():
+    core_directory = resource_root() / "core"
 
-core_path = str(CORE_DIR)
+    if not (core_directory / "poide_core" / "__init__.py").is_file():
+        raise ImportError(
+            f"POIDE Deck Core was not found at: {core_directory}"
+        )
 
-if core_path not in sys.path:
-    sys.path.insert(0, core_path)
+    core_path = str(core_directory)
+
+    if core_path not in sys.path:
+        sys.path.insert(0, core_path)
 
 
 from poide_core import __version__ as CORE_VERSION

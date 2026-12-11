@@ -19,6 +19,11 @@ ApplicationWindow {
     // APPLICATION STATE
     // ========================================
 
+    readonly property var settingsBackend:
+        typeof settingsController !== "undefined"
+        ? settingsController
+        : null
+
     property int editingPage: 1
     readonly property int devicePage: studioController.devicePage
     property int selectedSwitch: 0
@@ -78,7 +83,9 @@ ApplicationWindow {
     minimumWidth: 1000
     minimumHeight: 640
 
-    visible: true
+    property bool initiallyVisible: true
+
+    visible: initiallyVisible
 
     title: "POIDE Deck Studio"
 
@@ -93,6 +100,7 @@ ApplicationWindow {
 
         if (
             closeScheduled
+            || applicationSettingsDialog.visible
             || profileOperationCoordinator.pending
             || unsavedChangesDialog.operationPending
             || profileNameDialog.visible
@@ -210,9 +218,29 @@ ApplicationWindow {
         editingPage = 1
     }
 
+    function requestApplicationSettings() {
+        if (
+            !settingsBackend
+            || closeScheduled
+            || applicationSettingsDialog.visible
+            || profileNameDialog.visible
+            || profileFileDialog.operationPending
+            || profileErrorDialog.visible
+            || overwriteConfirmationDialog.operationPending
+            || overwriteConfirmationDialog.visible
+            || unsavedChangesDialog.operationPending
+            || profileOperationCoordinator.pending
+        ) {
+            return false
+        }
+
+        return applicationSettingsDialog.openSettings()
+    }
+
     function requestProfileAction(actionName) {
         if (
             closeScheduled
+            || applicationSettingsDialog.visible
             || profileNameDialog.visible
             || profileFileDialog.operationPending
             || profileErrorDialog.visible
@@ -848,6 +876,19 @@ ApplicationWindow {
     }
 
     // ========================================
+    // APPLICATION SETTINGS
+    // ========================================
+
+    SettingsDialog {
+        id: applicationSettingsDialog
+
+        parent: Overlay.overlay
+
+        studioTheme: paletteTheme
+        settingsBackend: window.settingsBackend
+    }
+
+    // ========================================
     // PROFILE FILE DIALOG
     // ========================================
 
@@ -1046,6 +1087,12 @@ ApplicationWindow {
 
             connected: window.deviceConnected
             connectionPort: window.devicePort
+
+            settingsAvailable: window.settingsBackend !== null
+
+            onSettingsRequested: {
+                window.requestApplicationSettings()
+            }
 
             onActionRequested: function(actionName) {
                 window.requestProfileAction(

@@ -11,8 +11,11 @@
   <img src="https://img.shields.io/badge/Studio-v0.1.0-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Hardware-ESP32-C38B68?style=for-the-badge&logo=espressif&logoColor=white">
   <img src="https://img.shields.io/badge/Python-3.11-E5BA99?style=for-the-badge&logo=python&logoColor=white">
-  <img src="https://img.shields.io/badge/Platform-Windows_11-C27850?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Tests-1018_Passed-2E7D32?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Platform-Windows_11_x64-C27850?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Distribution-Windows_Installer-C38B68?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Installer-33.55_MiB-E5BA99?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Distribution_Checks-38_Passed-2E7D32?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Tests-1474_Passed-2E7D32?style=for-the-badge">
   <img src="https://img.shields.io/badge/License-MIT-E5BA99?style=for-the-badge">
   <img src="https://img.shields.io/badge/Status-In_Development-C27850?style=for-the-badge">
 
@@ -48,8 +51,23 @@ The project currently combines three complementary components:
 - **POIDE Deck Studio:** graphical configuration and device
   management application with integrated action execution.
 
-All three components are functional. Studio v0.1.0 has
-successfully completed final functional acceptance.
+All three components are functional.
+
+Studio v0.1.0 has successfully completed functional
+acceptance, background operation integration, persistent
+application settings, standalone packaging and Windows
+installer validation.
+
+The project has evolved from a physical experimental
+prototype into an integrated desktop automation system
+with an independently deployable Windows application.
+
+The optimized Windows installer candidate occupies
+approximately 33.55 MiB and does not require a separate
+Python or PySide6 installation.
+
+Public binary publication remains subject to final
+release preparation.
 
 <br clear="all">
 
@@ -136,12 +154,56 @@ successfully completed final functional acceptance.
 - Automatic action execution when connected and ready.
 - Editing page independent of physical navigation.
 
-### Planned features
+### Autonomous desktop operation
 
-- Background desktop operation.
-- Persistent application settings and automatic device recovery.
-- Standalone Windows application and installer.
-- Additional built-in actions in future development phases.
+- Native Windows system tray integration.
+- Background action execution.
+- Single instance application protection.
+- Restoration of an existing application instance.
+- Unsaved profile protection during application exit.
+- Orderly serial and runtime shutdown.
+- Optional automatic Windows startup.
+- Optional background startup.
+
+### Persistent application preferences
+
+- Dedicated application settings interface.
+- Versioned JSON application settings.
+- Atomic preference persistence.
+- Independent application and profile storage.
+- Empty, last-used or explicitly selected startup profiles.
+- Persistent USB device identity.
+- Automatic startup device connection.
+- Progressive automatic reconnection.
+- Intentional disconnection protection.
+- Recovery after COM port reassignment.
+
+### Windows distribution
+
+- Standalone Windows x64 application.
+- Bundled Python and Qt runtime.
+- Native Windows installer generated with Inno Setup.
+- Per-user installation without requiring administrative
+  privileges for the default installation directory.
+- English and Spanish installation languages.
+- Institutional installer branding.
+- Windows Start Menu integration.
+- Optional desktop shortcut.
+- Existing startup registration migration.
+- Native uninstaller.
+- Personal settings and profile preservation.
+- Offline installation.
+- Optimized runtime dependency collection.
+- Third-party licensing materials and source support package.
+
+### Future development
+
+- Additional built-in action implementations.
+- Further expansion of the action architecture.
+- Additional physical hardware compatibility testing.
+- Community feedback and contributions.
+- Improved distribution and release management.
+- Project-level executable signing.
 
 ---
 
@@ -336,13 +398,22 @@ the same serial port simultaneously.
 | Configuration | JSON | Implemented |
 | Automated testing | pytest / unittest.mock | Implemented |
 | Desktop interface | PySide6 / Qt Quick (QML) | Implemented |
-| Distribution | Desktop application packaging | Planned |
+| Application preferences | Versioned JSON | Implemented |
+| Background operation | Qt system tray | Implemented |
+| Single instance communication | QLockFile / QLocalServer / QLocalSocket | Implemented |
+| Automatic recovery | Qt timers and USB identity | Implemented |
+| Windows startup | Per-user Windows registry | Implemented |
+| Standalone distribution | PyInstaller 6.22.3 | Implemented |
+| Windows installer | Inno Setup 6.7.3 | Implemented |
+| Distribution validation | Windows Sandbox | Passed |
 
 ### Platform support
 
 | Platform | Status |
 | :--- | :--- |
-| Windows 11 | Developed and validated |
+| Windows 11 x64 | Developed and validated |
+| Windows ARM64 | Native distribution not provided |
+| Windows x86 | Distribution not provided |
 | Linux | Not validated; future complementary work |
 | macOS | Not validated |
 
@@ -409,8 +480,19 @@ automation engine.
 The desktop core is distributed as Python source code
 during the current development stage.
 
-Studio is available as Python source code. Standalone packaging
-and installation remain planned for Phase 05.
+Studio supports three execution methods:
+
+| Execution method | Intended audience |
+| :--- | :--- |
+| Windows installer | Regular desktop users |
+| Standalone distribution | Portable execution and testing |
+| Source execution | Developers and contributors |
+
+The independent Core CLI remains available as Python
+source code.
+
+Users of the packaged Studio application do not need
+to install or execute the Core CLI separately.
 
 ### Prerequisites
 
@@ -422,14 +504,134 @@ and installation remain planned for Phase 05.
 - Arduino IDE and ESP32 board support package if firmware
   installation is required.
 
-**Desktop software:**
+**Packaged Studio:**
+
+- Windows 11 x64, the validated desktop platform.
+- Complete Windows installer or standalone distribution.
+- Appropriate USB serial drivers when connecting hardware.
+
+**Source development and independent Core CLI:**
 
 - Windows 11.
 - Python 3.11, with Python 3.11.9 as the validated version.
 - Git.
 - Appropriate USB serial drivers.
 
+Python, Git and development tools are not required
+for execution of the complete packaged Studio application.
+
+Studio can also be used to prepare and manage profiles
+without an attached physical device.
+
 <br clear="all">
+
+### Quick installation — POIDE Deck Studio
+
+<div align="center">
+
+  <img src="https://img.shields.io/badge/Installer-33.55_MiB-C27850?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Python-Not_Required-C38B68?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Installation-Offline_Supported-E5BA99?style=for-the-badge">
+
+  <p>
+    <a href="https://github.com/Elluis9550/poide-deck/releases">
+      <strong>View Project Releases</strong>
+    </a>
+  </p>
+
+</div>
+
+The Windows installer is named:
+
+```text
+POIDE-Deck-Setup.exe
+```
+
+When an appropriate public release artifact is available:
+
+1. Obtain the installer from the project release repository.
+2. Verify its SHA-256 checksum against the release information.
+3. Execute the installer.
+4. Select English or Spanish.
+5. Review the project license.
+6. Select the installation directory.
+7. Optionally create a desktop shortcut.
+8. Complete installation and launch Studio.
+
+The default installation directory is:
+
+```text
+%LOCALAPPDATA%\Programs\POIDE Deck Studio\
+```
+
+The installer contains the required Python and Qt
+runtime components.
+
+Installation does not require Internet connectivity
+once the complete setup executable is available.
+
+The installer does not install USB serial drivers
+or upload firmware to the ESP32.
+
+The current installer candidate is unsigned.
+
+Verify the artifact origin before executing it.
+
+The release repository link does not imply that
+a final public Windows installer has already
+been published.
+
+### Standalone execution
+
+The standalone distribution can also be executed
+without conventional installation.
+
+```text
+POIDE Deck Studio/
+|-- POIDE Deck Studio.exe
+`-- _internal/
+```
+
+Keep the executable and its internal runtime
+directory together.
+
+### First Studio session
+
+1. Launch POIDE Deck Studio.
+2. Create or open a JSON profile.
+3. Configure an action using the visual editor.
+4. Apply the action and save the profile.
+5. Connect the programmed ESP32 using a USB data cable.
+6. Select its communication port.
+7. Click Connect and wait for Ready.
+8. Press the corresponding physical action switch.
+
+Application preferences are accessible through
+Settings in the Studio toolbar.
+
+Users may optionally enable Windows startup,
+background startup, profile restoration, automatic
+connection and automatic reconnection.
+
+Close applications already using the device's
+serial port before connecting Studio.
+
+### Installation documentation
+
+- [Getting Started](docs/getting-started.md)
+- [Windows Installer](docs/windows-installer.md)
+- [Studio Application Settings](docs/studio-settings.md)
+- [Studio Background Operation](docs/studio-background.md)
+- [Automatic Device Connection and Recovery](docs/device-connection.md)
+
+### Hardware reproduction and source execution
+
+The following numbered instructions apply to hardware
+reproduction, firmware development and execution
+from the project source code.
+
+They are not required to install an already packaged
+Studio distribution.
 
 ### 1. Clone the repository
 
@@ -593,7 +795,10 @@ For additional instructions, see:
 
 ---
 
-### 9. Run POIDE Deck Studio
+### 9. Run POIDE Deck Studio from source
+
+This procedure is intended for developers and
+contributors using the Python development environment.
 
 From the repository root:
 
@@ -769,14 +974,32 @@ poide-deck/
 │   ├── firmware.md
 │   ├── getting-started.md
 │   ├── hardware.md
-│   └── serial-protocol.md
+│   ├── serial-protocol.md
+│   ├── studio-background.md
+│   ├── studio-settings.md
+│   ├── device-connection.md
+│   ├── distribution.md
+│   ├── windows-installer.md
+│   ├── distribution-validation.md
+│   └── Additional technical documentation
 ├── studio/
 │   ├── poide_studio/
 │   ├── tests/
 │   ├── main.py
 │   ├── pytest.ini
+│   ├── poide-deck-studio.spec
+│   ├── windows_version_info.txt
 │   ├── requirements.txt
+│   ├── requirements-build.txt
 │   └── requirements-dev.txt
+├── installer/
+│   ├── assets/
+│   └── poide-deck.iss
+├── licenses/
+│   ├── qt/
+│   ├── THIRD-PARTY-NOTICES.md
+│   ├── QT-LGPL-COMPLIANCE.md
+│   └── Upstream licensing resources
 ├── firmware/
 │   └── poide_deck/
 │       └── poide_deck.ino
@@ -800,13 +1023,23 @@ poide-deck/
 | `core/poide_core/actions/` | Built-in action implementations |
 | `core/tests/` | Automated unit and integration tests |
 | `studio/` | Graphical application, services and automated tests |
+| `studio/poide-deck-studio.spec` | Standalone distribution specification |
+| `studio/windows_version_info.txt` | Windows executable metadata |
+| `studio/requirements-build.txt` | Dependencies required for standalone application generation |
+| `installer/` | Windows installation configuration and branding resources |
+| `installer/poide-deck.iss` | Inno Setup installation and lifecycle specification |
+| `licenses/` | Third-party licensing, attributions and source availability documentation |
 | `docs/` | Technical documentation |
 | `docs/images/` | Hardware photographs and visual references |
 | `firmware/` | ESP32 firmware source code |
 
-Local virtual environments, Python caches, test caches and
-the default personal configuration are excluded from the
-public repository.
+Local virtual environments, Python caches, test caches,
+generated build outputs, generated distribution artifacts
+and the default personal configuration are excluded from
+the public repository.
+
+Application preferences and personal Studio profiles
+are maintained independently of distribution files.
 
 The repository structure will continue to evolve in later phases.
 
@@ -879,10 +1112,14 @@ Recorded final regression result:
 
 ### Studio testing
 
-The latest Studio regression recorded 338 passing tests on
-December 9, 2026. The Core baseline contains 680 passing tests.
+The Phase 04 Studio regression recorded 338 passing
+tests on December 9, 2026.
 
-Combined component baseline: **1018 passing tests**.
+Phase 05 expanded this baseline to 794 Studio tests
+while preserving the 680-test Core baseline.
+
+Combined Phase 05 regression baseline:
+**1474 passing tests**.
 
 From the repository root, using the Studio virtual environment:
 
@@ -901,6 +1138,82 @@ Final Phase 04 acceptance was completed successfully:
 - Combined baseline: 1018/1018 automated tests passed.
 - Final physical acceptance: 21/21 checks passed.
 - Dependency and Python compilation checks passed.
+
+### Phase 05 regression progression
+
+| Milestone | Studio tests | Core tests | Combined |
+| :--- | ---: | ---: | ---: |
+| Phase 04 baseline | 338 | 680 | 1018 |
+| Background operation | 391 | 680 | 1071 |
+| Application settings and session persistence | 683 | 680 | 1363 |
+| Standalone packaging | 727 | 680 | 1407 |
+| Windows installer | 794 | 680 | 1474 |
+
+The previous Phase 04 results are preserved above
+as historical development evidence.
+
+### Distribution validation
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <h1>1474</h1>
+      Automated regression tests
+    </td>
+    <td align="center" width="25%">
+      <h1>38/38</h1>
+      Distribution checks passed
+    </td>
+    <td align="center" width="25%">
+      <h1>33.55 MiB</h1>
+      Optimized installer
+    </td>
+    <td align="center" width="25%">
+      <h1>70.91%</h1>
+      Installer size reduction
+    </td>
+  </tr>
+</table>
+
+| Validation group | Result |
+| :--- | ---: |
+| Original Windows Sandbox installation | 15/15 |
+| Minimal standalone distribution | 11/11 |
+| Graphics rendering compatibility | 2/2 |
+| Optimized Windows Sandbox installation | 10/10 |
+| **Total** | **38/38** |
+
+Both original and optimized installer candidates
+were successfully evaluated using isolated Windows
+environments.
+
+Offline installation was verified without requiring
+separate installations of Python or PySide6.
+
+The optimized distribution also passed Windows Sandbox
+validation with virtual GPU acceleration disabled.
+
+### Distribution optimization
+
+| Metric | Original | Optimized candidate | Reduction |
+| :--- | ---: | ---: | ---: |
+| Standalone distribution | 427.54 MiB | 137.47 MiB | 67.85% |
+| Windows installer | 115.32 MiB | 33.55 MiB | 70.91% |
+| Installer compilation | 80.24 s | 22.28 s | 72.23% |
+
+The optimization preserves the tested Studio functionality
+while excluding unnecessary Python dependencies, Qt modules,
+native plugins and the legacy software OpenGL renderer.
+
+The recorded measurements describe the inspected release
+candidate and may change during final artifact preparation.
+
+All validation results were reported by the project
+maintainer within the documented test environments.
+
+See [Distribution Validation](docs/distribution-validation.md)
+for detailed evidence, artifact hashes, runtime inventories,
+source collection and release publication considerations.
 
 ### Physical hardware validation
 
@@ -979,16 +1292,17 @@ complete code coverage.
 - [x] Runtime action execution
 - [x] Final integration and release
 
-**Status:** Completed.
 
 ### Phase 05 — Distribution & Expansion
 
-- [ ] Background operation and system tray integration
-- [ ] Application settings and session persistence
-- [ ] Standalone application packaging
-- [ ] Windows installer
-- [ ] Distribution validation
-- [ ] Release and distribution
+- [x] Background operation and system tray integration
+- [x] Application settings and session persistence
+- [x] Standalone application packaging
+- [x] Windows installer
+- [x] Distribution validation
+- [x] Technical documentation
+
+**Status:** Completed.
 
 ### Current development status
 
@@ -998,7 +1312,7 @@ complete code coverage.
 | Phase 02 — Documentation & Open Source | Completed |
 | Phase 03 — POIDE Deck Core | Completed |
 | Phase 04 — POIDE Deck Studio | Completed |
-| Phase 05 — Distribution & Expansion | In progress |
+| Phase 05 — Distribution & Expansion | Completed |
 
 ### Roadmap Evolution
 
@@ -1009,8 +1323,19 @@ Several objectives originally planned for Phase 05 were
 introduced during earlier development phases, including
 automated testing and action extensibility.
 
-Phase 05 now prioritizes autonomous desktop operation,
-standalone packaging and Windows distribution.
+Phase 05 established autonomous desktop operation,
+persistent application settings, standalone packaging
+and native Windows distribution.
+
+The implementation and functional distribution validation
+milestones have been completed.
+
+Documentation closure and final release preparation
+remain separate from the completed implementation work.
+
+Public binary distribution remains subject to finalized
+artifact preparation and applicable third-party
+redistribution requirements.
 
 Additional actions and further extensibility remain
 planned for subsequent development phases.
@@ -1026,10 +1351,22 @@ under active development.
 
 Current limitations include:
 
-- Windows 11 is the only validated desktop platform.
-- POIDE Deck Core requires a Python environment.
-- No standalone installer or packaged desktop application.
-- Serial port reconnection requires user intervention.
+- Windows 11 x64 is the validated desktop distribution platform.
+- Independent Core CLI execution requires a Python environment.
+- Packaged Studio does not require an external Python installation.
+- Native Windows ARM64 and x86 distributions are not provided.
+- The Studio executable and installer are currently unsigned.
+- Compatible USB serial drivers must be available independently.
+- Testing on a second independent physical Windows computer
+  has not yet been performed.
+- Windows Sandbox validation does not establish physical USB
+  compatibility across additional computers.
+- Core CLI requires manual serial reconnection.
+- Studio supports automatic recovery when enabled, but reliable
+  identity-based recovery depends on usable USB metadata.
+- Ambiguous USB device identities require manual selection.
+- No automatic application update service.
+- Final public binary redistribution review remains pending.
 - USB serial candidate detection does not authenticate the device.
 - Core CLI executes actions synchronously; Studio uses a
   background execution worker and bounded queue.
@@ -1071,7 +1408,7 @@ continues to evolve.
 
 | Problem | Possible solution |
 | :--- | :--- |
-| Python is not available | Install Python and verify its PATH configuration |
+| Python is not available during source execution | Install Python and verify its PATH configuration |
 | Missing Python dependencies | Activate the virtual environment and install requirements |
 | No supported device detected | Check the connection or specify `--port` manually |
 | Serial port access denied | Close Arduino Serial Monitor and other serial applications |
@@ -1079,7 +1416,14 @@ continues to evolve.
 | Action is unassigned | Add a binding for the corresponding action identifier |
 | Application cannot be launched | Verify the executable path or system availability |
 | Keyboard shortcut does not work | Check the focused application and keyboard context |
-| Device disconnected | Studio: refresh and reconnect; Core CLI: reconnect and restart |
+| Device disconnected | Studio: check automatic reconnection or reconnect manually; Core CLI: reconnect and restart |
+| Studio window disappears | Check the Windows system tray |
+| Serial port remains occupied after closing Studio | Use Exit from the system tray to terminate Studio completely |
+| Automatic device connection is skipped | Review startup profile recovery, settings validity and preferred device identity |
+| Preferred device cannot be selected | Check USB identity availability and ambiguity |
+| Windows starts an unexpected Studio version | Inspect the Windows startup registration |
+| Standalone executable fails when moved | Ensure the complete internal runtime directory is present |
+| Installer checksum does not match | Do not execute the artifact; verify the download source |
 | Keyboard automation failsafe triggered | Move the cursor away from the screen corner and retry |
 
 For detailed information, consult the:
@@ -1133,6 +1477,59 @@ Yes. Studio v0.1.0 supports visual configuration of all 90 slots,
 JSON profiles, device connection and physical action execution.
 Core retains its independent command-line interface.
 
+### Do I need Python to use Studio?
+
+No, not when using the complete packaged Windows
+distribution.
+
+The standalone application and Windows installer
+include the required Python and Qt runtime resources.
+
+Python remains necessary for source development and
+independent Core CLI execution.
+
+### Can Studio run without keeping its window open?
+
+Yes. Studio supports native Windows system tray
+integration and background action execution.
+
+When the system tray is available, closing the
+main window hides the application.
+
+Use Exit from the system tray to terminate Studio
+completely.
+
+### Can Studio start automatically with Windows?
+
+Yes. Windows startup and background startup are
+available through application preferences.
+
+Both are disabled by default in a clean settings
+environment.
+
+### Does Studio reconnect automatically?
+
+Studio supports configurable automatic reconnection
+after unexpected serial disconnection.
+
+Recovery respects the preferred persistent USB
+identity and avoids ambiguous device selection.
+
+Intentional disconnection suppresses automatic recovery.
+
+The independent Core CLI does not provide automatic
+reconnection.
+
+### Will uninstalling Studio delete my profiles?
+
+The standard Windows uninstaller preserves the
+dedicated application settings directory and
+personal profiles stored outside the installation
+directory.
+
+Maintaining independent backups of important
+profiles is recommended.
+
 ### Can I configure all 90 action slots?
 
 Yes. The JSON configuration format supports up to
@@ -1153,8 +1550,11 @@ The core serial communication, keyboard automation,
 local application launching and configuration mechanisms
 operate locally.
 
-Internet access may be required for initial dependency
-installation and actions involving online resources.
+The complete Windows installer supports offline installation.
+
+Internet access may be required to obtain application
+artifacts, install source development dependencies
+or execute actions involving online resources.
 
 ### Can I create my own action types?
 
@@ -1205,8 +1605,21 @@ Only use configurations that you trust and have reviewed.
 | [Studio Profiles](docs/studio-profiles.md) | Profile management and persistent configuration |
 | [Studio Device Integration](docs/studio-device.md) | Serial connection and physical device synchronization |
 | [Studio Runtime](docs/studio-runtime.md) | Automatic action execution and runtime lifecycle |
+| [Studio Background Operation](docs/studio-background.md) | System tray integration and application lifecycle |
+| [Studio Application Settings](docs/studio-settings.md) | Persistent preferences and startup configuration |
+| [Automatic Device Connection and Recovery](docs/device-connection.md) | Persistent USB identity, automatic connection and progressive recovery |
 | [Testing & Quality Assurance](docs/testing.md) | Automated testing and physical acceptance |
 | [Troubleshooting](docs/troubleshooting.md) | Diagnostic procedures and recovery strategies |
+
+### Distribution and Installation Documentation
+
+| Document | Description |
+| :--- | :--- |
+| [Windows Application Distribution](docs/distribution.md) | PyInstaller packaging, runtime resources and dependency optimization |
+| [Windows Installer](docs/windows-installer.md) | Native installation, startup migration and uninstallation |
+| [Distribution Validation](docs/distribution-validation.md) | Clean environment testing, optimization metrics and artifact verification |
+| [Third-Party Notices](licenses/THIRD-PARTY-NOTICES.md) | Third-party runtime and distribution component notices |
+| [Qt LGPL Compliance](licenses/QT-LGPL-COMPLIANCE.md) | Source availability and library replacement documentation |
 
 ### Core Technical Documentation
 
@@ -1329,6 +1742,25 @@ that contributors are legally entitled to grant.
 
 Third-party dependencies remain subject to their
 respective licenses.
+
+The packaged Windows distribution includes independently
+licensed Python, Qt and other runtime components.
+
+Third-party licensing materials are maintained separately
+from the project's original MIT-licensed source code.
+
+The distribution uses a one-directory layout that
+retains separate Qt runtime libraries.
+
+Upstream attribution documents, collected source materials,
+software bills of materials and library replacement
+instructions are documented in:
+
+- [Third-Party Notices](licenses/THIRD-PARTY-NOTICES.md).
+- [Qt LGPL Compliance](licenses/QT-LGPL-COMPLIANCE.md).
+
+Technical distribution acceptance does not independently
+establish final legal redistribution compliance.
 
 For further information, see
 [Project Licensing](LICENSING.md).

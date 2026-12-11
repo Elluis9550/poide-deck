@@ -9,7 +9,8 @@
 
   <img src="https://img.shields.io/badge/Core-v0.1.0-C27850?style=for-the-badge">
   <img src="https://img.shields.io/badge/Studio-v0.1.0-C38B68?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Tests-1018_Passed-2E7D32?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Tests-1474_Passed-2E7D32?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Distribution_Validation-38_of_38-2E7D32?style=for-the-badge">
   <img src="https://img.shields.io/badge/Core_Test_Suites-14-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Framework-pytest-E5BA99?style=for-the-badge&logo=pytest&logoColor=white">
   <img src="https://img.shields.io/badge/Platform-Windows_11-C27850?style=for-the-badge">
@@ -32,9 +33,22 @@
 <img align="right" src="../assets/mascot/debugger.png"
      width="180" alt="POIDE testing and debugging">
 
-POIDE Deck uses an incremental verification strategy. Phase 03
-established the Core baseline, and Phase 04 expanded verification
-to the graphical Studio application.
+POIDE Deck uses an incremental verification strategy.
+
+Phase 03 established the Core baseline, Phase 04 expanded verification
+to the graphical Studio application, and Phase 05 extended quality
+assurance to autonomous desktop operation, application persistence,
+automatic device recovery, standalone packaging and Windows distribution.
+
+The latest recorded cumulative regression comprises:
+
+- POIDE Deck Core: **680 passing tests**.
+- POIDE Deck Studio: **794 passing tests**.
+- Combined automated regression: **1474 passing tests**.
+- Distribution-specific manual validation: **38/38 checks passed**.
+
+Historical regression results remain documented independently
+from the current cumulative baseline.
 
 The following Phase 03 results are retained as historical evidence.
 
@@ -607,6 +621,745 @@ Related documentation:
 - [Studio Profiles](studio-profiles.md)
 - [Studio Device Integration](studio-device.md)
 - [Studio Runtime](studio-runtime.md)
+
+---
+
+## Studio Testing — Phase 05
+
+Phase 05 extended the existing Studio verification infrastructure
+to cover application lifecycle management, persistent preferences,
+automatic device recovery and Windows distribution.
+
+Previously validated Core and firmware production components
+remained unchanged.
+
+### Verification objectives
+
+- Preserve existing Studio and Core behavior.
+- Validate autonomous desktop operation.
+- Verify controlled application shutdown.
+- Prevent duplicate application instances.
+- Validate application settings persistence.
+- Verify startup profile recovery.
+- Validate automatic device connection and reconnection.
+- Verify Windows startup registration.
+- Validate standalone resource resolution.
+- Verify installer configuration and lifecycle behavior.
+- Evaluate distribution integrity and dependency optimization.
+- Confirm installation in an isolated Windows environment.
+
+---
+
+### Background operation and application lifecycle
+
+The application lifecycle was extended beyond the visibility
+of the graphical window.
+
+Verification covered:
+
+- Native system tray initialization.
+- System tray availability handling.
+- Device status synchronization.
+- Closing the main window without terminating Studio.
+- Continued execution of physical actions while hidden.
+- Restoration of hidden and minimized windows.
+- Single-instance enforcement.
+- Activation of the existing application instance.
+- Protection of unsaved profile changes.
+- Explicit application exit.
+- Serial connection and runtime worker shutdown.
+
+Physical acceptance confirmed that POIDE Deck remained
+operational while Studio was hidden.
+
+The application released its serial connection when
+the user explicitly terminated Studio.
+
+Recorded regression baseline:
+
+| Component | Passing tests |
+| :--- | ---: |
+| Core | 680 |
+| Studio | 391 |
+| **Combined** | **1071** |
+
+---
+
+### Application paths and persistent preferences
+
+Application settings were separated from the installation
+directory and packaged resources.
+
+The default Windows settings location is:
+
+```text
+%LOCALAPPDATA%\POIDE\POIDE Deck Studio\settings.json
+```
+
+Permanent tests cover:
+
+- Application data directory resolution.
+- Application data directory creation.
+- Absolute path enforcement.
+- Preservation of existing directories.
+- Unavailable application data locations.
+- Directory creation failures.
+- Settings schema validation.
+- Invalid setting values and unsupported schema versions.
+- Missing and malformed settings files.
+- Atomic settings persistence.
+- Preservation of previous preferences after failed operations.
+- Controller notifications and error handling.
+- Restoration of application defaults.
+
+Temporary directories are used to isolate settings tests
+from the maintainer's personal application preferences.
+
+---
+
+### Startup profile recovery
+
+Session recovery verification covers the three supported
+startup profile modes:
+
+| Mode | Expected behavior |
+| :--- | :--- |
+| Empty | Initialize without recovering a persistent profile |
+| Last used | Recover the last successfully remembered profile |
+| Default | Recover the explicitly configured default profile |
+
+Additional verification includes:
+
+- Missing startup profile files.
+- Invalid profile paths.
+- Failed profile loading.
+- Preservation of active profile state.
+- Remembering successfully opened or saved profiles.
+- Avoiding persistence of unsaved profile modifications.
+- Prevention of automatic device connection when startup
+  recovery fails.
+
+Native profile selection was evaluated separately.
+
+The controller rejects remote URLs, relative paths,
+directories, missing files and unsupported file extensions.
+
+Profile selection does not modify the selected file
+or persist preferences before confirmation.
+
+The recorded profile-path acceptance contained
+12 successful scenarios.
+
+---
+
+### Automatic device connection
+
+Automatic device connection uses compatible serial device
+discovery together with persistent USB metadata.
+
+Verification covered:
+
+- Empty device discovery.
+- Selection of a single compatible device.
+- Selection of a previously identified device.
+- Ambiguous device discovery.
+- Multiple unknown devices.
+- USB identity matching.
+- Serial port reassignment.
+- Disabled automatic connection.
+- Discovery exceptions.
+- Connection request failures.
+- Connection feedback.
+- Persistence following successful device readiness.
+
+The preliminary automatic connection acceptance
+completed 21 scenarios successfully.
+
+Temporary preferences and simulated serial services
+were used without opening physical serial connections.
+
+Physical verification subsequently confirmed:
+
+- Automatic connection to the available ESP32.
+- Firmware readiness.
+- Recovery of the configured startup profile.
+- Execution of physical action assignments.
+- Persistence of the preferred USB identity.
+- Successful recovery after restarting Studio.
+
+---
+
+### Automatic device reconnection
+
+Automatic reconnection is independent of the startup
+automatic connection preference.
+
+Verification covered:
+
+- Disabled automatic reconnection.
+- Unexpected serial disconnection.
+- Progressive retry intervals.
+- Maximum retry delay enforcement.
+- Rejection of unrelated hardware.
+- Rejection of ambiguous device identity matches.
+- Preferred device recovery after COM port reassignment.
+- Retry scheduling after connection failures.
+- Recovery completion following firmware readiness.
+- Persistence of the recovered serial port.
+- Intentional disconnection.
+- Cancellation of pending recovery.
+- Recovery eligibility following manual connection.
+- Application shutdown protection.
+
+The preliminary automatic reconnection acceptance
+completed 17 scenarios successfully.
+
+An intentional disconnection must not initiate
+automatic reconnection.
+
+USB identity matching improves device selection but
+does not constitute cryptographic device authentication.
+
+---
+
+### Windows startup integration
+
+Windows startup registration is managed per user under:
+
+```text
+HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+```
+
+Automated verification uses simulated registry operations
+to prevent unintended modifications to the host computer.
+
+Verification covers:
+
+- Windows startup service availability.
+- Development startup command generation.
+- Packaged executable startup command generation.
+- Startup registration creation and removal.
+- Preservation of unrelated preferences.
+- Registry operation failures.
+- Preference persistence failures.
+- Registration rollback.
+- Settings reset behavior.
+- Unsupported platform handling.
+
+Physical acceptance confirmed:
+
+- Successful creation of Windows startup registration.
+- Visibility in Windows startup applications.
+- Startup using the windowless Python executable.
+- Automatic execution after Windows sign-in.
+- Optional startup with the main window hidden.
+- Absence of an additional console window.
+- Session and device recovery after startup.
+- Activation of the existing Studio instance.
+- Successful removal of startup registration.
+
+---
+
+### Graphical settings verification
+
+The graphical settings dialog integrates the persistent
+settings controller with the Studio main window.
+
+Verification covers:
+
+- Loading existing preference values.
+- Staged preference editing.
+- Saving updated preferences.
+- Cancelling pending preference changes.
+- Restoring default preferences.
+- Native startup profile file selection.
+- Preferred device information presentation.
+- Error feedback.
+- Interaction with concurrent profile operations.
+- Window lifecycle protection.
+
+The permanent settings GUI test module recorded:
+
+```text
+28 passed in 12.06s
+```
+
+The application settings and session persistence milestone
+concluded with the following cumulative regression:
+
+| Component | Passing tests |
+| :--- | ---: |
+| Core | 680 |
+| Studio | 683 |
+| **Combined** | **1363** |
+
+---
+
+### Permanent Phase 05 test modules
+
+The following modules were added to the Studio
+test infrastructure during Phase 05:
+
+| Test module | Verification responsibility |
+| :--- | :--- |
+| `test_application_paths.py` | Application data paths and directory handling |
+| `test_application_settings.py` | Settings model validation |
+| `test_application_settings_service.py` | JSON persistence and atomic file operations |
+| `test_settings_controller.py` | Settings updates, rollback and profile selection |
+| `test_session_service.py` | Profile recovery and session persistence |
+| `test_serial_devices.py` | Compatible USB serial device metadata |
+| `test_device_connection_service.py` | Automatic connection and recovery |
+| `test_windows_startup_service.py` | Windows startup registration |
+| `test_settings_gui.py` | Graphical settings integration |
+| `test_runtime_paths.py` | Source and packaged resource paths |
+| `test_packaging_integration.py` | Standalone application integration |
+| `test_installer_configuration.py` | Installer specification |
+| `test_installer_lifecycle.py` | Installation and uninstallation lifecycle |
+
+This inventory identifies the new settings, packaging
+and installer verification modules.
+
+Existing Phase 04 tests and background lifecycle tests
+remain part of the complete Studio regression suite.
+
+Recorded grouped verification results include:
+
+| Test group | Passing tests |
+| :--- | ---: |
+| Application paths | 9 |
+| Settings service and controller | 67 |
+| Device connection and Windows startup | 66 |
+| Graphical settings | 28 |
+
+These grouped results are included in the cumulative
+Studio regression and must not be added to it again.
+
+---
+
+### Standalone application packaging
+
+The standalone Windows application uses PyInstaller's
+one-directory distribution layout.
+
+The build environment includes:
+
+| Component | Version |
+| :--- | :--- |
+| Python | 3.11.9 |
+| PySide6 / Qt | 6.12.1 |
+| PyInstaller | 6.22.3 |
+| PyInstaller hooks contrib | 2026.11 |
+
+Resource verification covers:
+
+- Source execution mode.
+- Simulated packaged execution mode.
+- Packaged resource root resolution.
+- Main QML entry point.
+- Institutional branding assets.
+- Existing QML relative resource paths.
+- Missing packaged resource root detection.
+- Core integration in frozen execution mode.
+
+Preliminary resource verification completed
+12 successful scenarios.
+
+Core packaging integration completed 10 successful
+scenarios, including source execution, simulated frozen
+execution and independent action engine initialization.
+
+These preliminary checks were followed by physical
+standalone application verification outside the
+source repository.
+
+Confirmed standalone behavior included:
+
+- Application initialization.
+- Complete QML interface loading.
+- Branding resource availability.
+- Preferences and profile recovery.
+- Automatic device connection.
+- Physical action execution.
+- Background operation and controlled shutdown.
+
+Recorded cumulative regression:
+
+| Component | Passing tests |
+| :--- | ---: |
+| Core | 680 |
+| Studio | 727 |
+| **Combined** | **1407** |
+
+---
+
+### Windows installer verification
+
+The Windows installer was developed using
+Inno Setup 6.7.3.
+
+Automated installer verification covers configuration
+and lifecycle requirements, including:
+
+- Permanent application identifier.
+- Application metadata.
+- Per-user installation.
+- Windows x64 architecture.
+- English and Spanish language configuration.
+- Institutional installer assets.
+- Complete standalone distribution inclusion.
+- Application shortcuts.
+- Uninstallation configuration.
+- Existing startup command migration.
+- Preservation of disabled startup registration.
+- Ownership-aware startup cleanup.
+- Preservation of personal application data.
+
+Compiler validation confirmed that the installer
+specification and lifecycle code were accepted
+by the Inno Setup compiler.
+
+The first installer was generated successfully
+with a recorded size of 115.32 MiB.
+
+Physical installer verification confirmed installation,
+application execution, Windows integration,
+preference recovery and automatic device connection.
+
+---
+
+### Final cumulative automated regression
+
+The final recorded full regression for the installer
+development baseline produced:
+
+| Component | Passed | Failed | Execution time |
+| :--- | ---: | ---: | ---: |
+| POIDE Deck Studio | 794 | 0 | 50.29 s |
+| POIDE Deck Core | 680 | 0 | 1.97 s |
+| **Combined** | **1474** | **0** | **52.26 s** |
+
+Additional verification confirmed:
+
+- No broken Python package requirements.
+- Successful Python source compilation.
+- No Git whitespace errors.
+- Preservation of Core production source code.
+- Preservation of firmware production source code.
+
+The reported execution times are specific to the
+maintainer's development environment.
+
+They are not application performance benchmarks.
+
+---
+
+### Phase 05 regression progression
+
+| Development baseline | Studio | Core | Combined |
+| :--- | ---: | ---: | ---: |
+| Phase 04 final regression | 338 | 680 | 1018 |
+| Background operation | 391 | 680 | 1071 |
+| Application settings and session persistence | 683 | 680 | 1363 |
+| Standalone packaging | 727 | 680 | 1407 |
+| Windows installer | 794 | 680 | 1474 |
+
+Studio gained 456 passing automated tests relative
+to the final Phase 04 baseline.
+
+The existing 680-test Core baseline remained unchanged.
+
+---
+
+### Reproducing the cumulative regression
+
+The following commands are provided for future maintenance.
+
+They do not represent an additional test execution
+beyond the recorded regression results.
+
+From the repository root using Windows PowerShell:
+
+```powershell
+Push-Location .\studio
+
+try {
+    & .\.venv\Scripts\python.exe -m pytest -q
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Studio regression failed."
+    }
+
+    & .\.venv\Scripts\python.exe -m pip check
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Studio dependency verification failed."
+    }
+
+    & .\.venv\Scripts\python.exe -m compileall -q poide_studio tests main.py
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Studio compilation failed."
+    }
+}
+finally {
+    Pop-Location
+}
+
+Push-Location .\core
+
+try {
+    & .\.venv\Scripts\python.exe -m pytest -q
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Core regression failed."
+    }
+}
+finally {
+    Pop-Location
+}
+
+git diff --check
+```
+
+The corresponding Python virtual environments and development
+dependencies must already be installed.
+
+---
+
+### Distribution artifact verification
+
+Distribution inspection was performed independently
+from automated source-level regression testing.
+
+Verification included:
+
+- Standalone executable existence.
+- Internal runtime resource availability.
+- Complete QML interface resources.
+- Institutional branding assets.
+- Executable version metadata.
+- Installer version metadata.
+- Distribution file inventory.
+- SHA256 artifact integrity.
+- Authenticode signature inspection.
+- Exclusion of unnecessary native libraries.
+- Preservation of required license materials.
+- Correspondence of recorded Qt runtime and source versions.
+
+The optimized executable identifies:
+
+| Metadata | Value |
+| :--- | :--- |
+| Product name | POIDE Deck Studio |
+| Product version | 0.1.0 |
+| Company | POIDE |
+| Original filename | POIDE Deck Studio.exe |
+
+Project-generated executables remain unsigned.
+
+File hashes establish integrity against a known reference,
+not independent publisher authentication.
+
+---
+
+### Windows Sandbox validation
+
+Because a second physical computer was unavailable,
+the maintainer used Windows Sandbox to evaluate installation
+in an isolated Windows environment.
+
+The original installer acceptance covered:
+
+- Offline installer execution.
+- Successful installation.
+- No requirement for a preinstalled Python environment.
+- Execution from the installed location.
+- Complete graphical interface loading.
+- Institutional branding.
+- Empty initial profile.
+- Default application preferences.
+- Disabled startup registration by default.
+- Operation without a connected device.
+- Profile creation and saving.
+- System tray operation.
+- Controlled application exit.
+- Successful uninstallation.
+- Preservation of personal profiles and preferences.
+
+Recorded result:
+
+**15/15 checks passed.**
+
+Windows Sandbox complements the physical host testing
+but does not establish compatibility with independent
+physical USB or graphics hardware configurations.
+
+---
+
+### Distribution optimization verification
+
+The initial distribution included Qt modules and Python
+dependencies that were unnecessary for the implemented
+Studio functionality.
+
+Optimization verification evaluated:
+
+- Optional PyAutoGUI dependency exclusions.
+- Keyboard press and hotkey compatibility.
+- Required QML module retention.
+- Native dialog dependencies.
+- Qt Quick control styles.
+- Exclusion of unnecessary Qt libraries and plugins.
+- Preserved application behavior.
+- Direct3D 11 rendering.
+- WARP software rendering.
+
+The legacy Mesa and LLVM software OpenGL renderer
+was excluded after successful Direct3D and WARP verification.
+
+The original distribution was preserved while experimental
+optimized distributions were evaluated.
+
+Recorded acceptance results:
+
+- Minimal standalone distribution: **11/11**.
+- Direct3D and WARP rendering: **2/2**.
+
+---
+
+### Optimized installer acceptance
+
+The optimized standalone distribution incorporated:
+
+- Reduced Python dependency inventory.
+- Restricted Qt and QML module collection.
+- Removal of unused native plugins.
+- Windows executable version metadata.
+- Third-party license resources.
+- Preserved application branding.
+
+The optimized installer was compiled and evaluated
+in Windows Sandbox.
+
+Recorded result:
+
+**10/10 checks passed.**
+
+The complete distribution-specific validation record is:
+
+| Validation | Passed | Total |
+| :--- | ---: | ---: |
+| Original installer in Windows Sandbox | 15 | 15 |
+| Minimal standalone distribution | 11 | 11 |
+| Direct3D and WARP verification | 2 | 2 |
+| Optimized installer in Windows Sandbox | 10 | 10 |
+| **Combined** | **38** | **38** |
+
+These 38 manual distribution checks are separate
+from the 1474 automated regression tests.
+
+They must not be presented as automated pytest cases.
+
+---
+
+### Distribution optimization results
+
+| Metric | Original | Optimized |
+| :--- | ---: | ---: |
+| Standalone distribution | 427.54 MiB | 137.47 MiB |
+| Installer | 115.32 MiB | 33.55 MiB |
+| Distribution files | 2987 | 2161 |
+| Installer compilation time | 80.24 s | 22.28 s |
+
+The standalone distribution was reduced by approximately
+67.85%, while the installer was reduced by approximately
+70.91%.
+
+Installer compilation time was reduced by approximately
+72.23% in the recorded development environment.
+
+The values correspond to the inspected release candidate
+before subsequent documentation integration.
+
+---
+
+### Third-party materials verification
+
+Distribution support verification included:
+
+- Collection of upstream license texts.
+- Preservation of Qt component attribution materials.
+- Collection of upstream software bills of materials.
+- Verification of required license resources.
+- Byte-for-byte comparison of bundled license files.
+- Qt runtime version correspondence.
+- Integrity testing of the third-party source archive.
+- SHA256 source archive manifest generation.
+- Native runtime file inventory.
+- Authenticode inspection of Microsoft runtime files.
+- Integrity verification of added LGPL documentation.
+
+The separate Qt source archive measured 107.90 MiB.
+
+The results establish the recorded inventory and integrity
+of collected materials.
+
+They do not constitute independent legal certification
+or establish that all redistribution obligations
+have been fulfilled.
+
+---
+
+### Phase 05 verification boundaries
+
+The completed verification established the observed
+functionality of the tested development, standalone
+and installed application environments.
+
+Remaining boundaries include:
+
+- Independent physical computer acceptance was not performed.
+- Physical ESP32 communication was verified on the host.
+- Windows Sandbox was not used to establish USB compatibility.
+- Linux and macOS were not validated.
+- Additional hardware and graphics configurations remain untested.
+- Project executables do not currently have digital signatures.
+- Formal coverage and stress testing were not performed.
+- Public binary redistribution remains subject to
+  applicable third-party licensing requirements.
+
+---
+
+### Phase 05 consolidated quality record
+
+| Quality indicator | Recorded result |
+| :--- | :--- |
+| Core automated regression | 680/680 |
+| Studio automated regression | 794/794 |
+| Combined automated regression | 1474/1474 |
+| Distribution-specific manual verification | 38/38 |
+| Dependency verification | Passed |
+| Python compilation | Passed |
+| Installer compilation | Passed |
+| Offline Windows Sandbox installation | Passed |
+| Physical host device operation | Passed |
+| Original Core compatibility | Preserved |
+| Original firmware compatibility | Preserved |
+
+The documented results correspond to executions performed
+and observations reported by the project maintainer.
+
+No additional regression or physical acceptance is claimed
+by this documentation update.
+
+For detailed distribution evidence, see:
+
+- [Background Operation](studio-background.md).
+- [Application Settings](studio-settings.md).
+- [Automatic Device Connection](device-connection.md).
+- [Standalone Distribution](distribution.md).
+- [Windows Installer](windows-installer.md).
+- [Distribution Validation](distribution-validation.md).
 
 ---
 
@@ -3650,6 +4403,12 @@ For additional information, see the
 | [Automated Core Test Directory](../core/tests/) | Core test implementation |
 | [Studio Test Directory](../studio/tests/) | Studio test implementation |
 | [POIDE Deck Studio](studio.md) | Graphical application reference |
+| [Background Operation](studio-background.md) | Application lifecycle verification |
+| [Application Settings](studio-settings.md) | Preference persistence and session recovery |
+| [Automatic Device Connection](device-connection.md) | Connection and recovery verification |
+| [Standalone Distribution](distribution.md) | Packaging and runtime verification |
+| [Windows Installer](windows-installer.md) | Installer configuration and lifecycle |
+| [Distribution Validation](distribution-validation.md) | Distribution acceptance and optimization |
 | [Changelog](../CHANGELOG.md) | Development history |
 | [AI Usage Declaration](../AI-USAGE.md) | AI-assisted development transparency |
 | [Project Licensing](../LICENSING.md) | Licensing scope and conditions |

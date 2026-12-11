@@ -11,6 +11,8 @@
   <img src="https://img.shields.io/badge/Studio-v0.1.0-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Firmware-v0.4-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Platform-Windows_11-E5BA99?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Distribution-Windows_x64-C38B68?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Tests-1474_Passed-2E7D32?style=for-the-badge">
   <img src="https://img.shields.io/badge/Guide-Troubleshooting-C27850?style=for-the-badge">
 
   <p><strong>Identify. Diagnose. Resolve. Verify.</strong></p>
@@ -40,13 +42,21 @@ controller, firmware, Python environment, serial
 communication, event interpretation, persistent
 configuration and desktop action execution.
 
+It also covers autonomous Studio operation, application
+preferences, startup profile recovery, automatic device
+connection, Windows startup integration, standalone
+application packaging and Windows installation.
+
+Diagnostic procedures distinguish between Core CLI,
+Studio source execution and packaged Studio execution.
+
 The recommended troubleshooting strategy is to
 identify the affected architectural layer before
 modifying components or reinstalling software.
 
 The guide also documents selected incidents encountered
-during Phase 03 and Phase 04 development, together with
-their corresponding resolutions.
+during Phase 03, Phase 04 and Phase 05 development,
+together with their corresponding resolutions.
 
 <br clear="all">
 
@@ -62,7 +72,12 @@ their corresponding resolutions.
 | Serial baud rate | 115200 |
 | Configuration schema | Version 1 |
 | Diagnostic execution mode | `--demo` |
-| Automatic reconnection | Not implemented |
+| Automatic reconnection | Optional in Studio; unavailable in Core CLI |
+| Standalone distribution | Windows x64 / PyInstaller |
+| Windows installer | Inno Setup |
+| Application preferences | Versioned JSON schema 1 |
+| Windows startup | Optional per-user registration |
+| Background operation | Native system tray integration |
 
 The commands in this document use Windows
 PowerShell unless otherwise specified.
@@ -83,7 +98,16 @@ The following numbered sections of this document
 retain the existing hardware, firmware and Core
 diagnostic procedures.
 
-Studio integrates Core directly from the repository.
+During Phase 04, Studio integrated Core directly
+from the repository.
+
+Phase 05 introduced standalone execution with Core
+included in the packaged application.
+
+The following procedures primarily describe the
+original Studio source execution environment.
+Packaged execution differences are documented
+in the Phase 05 troubleshooting section.
 
 The independent Core CLI does not need to be running
 when using Studio.
@@ -721,7 +745,15 @@ To recover:
 5. Wait for Ready.
 6. Verify a known physical action.
 
-Serial port reconnection requires user intervention.
+In the Phase 04 implementation, serial port
+reconnection required user intervention.
+
+Phase 05 introduced optional automatic reconnection
+for recognizable preferred devices.
+
+The manual procedure above remains available when
+automatic reconnection is disabled or cannot safely
+identify the preferred device.
 
 Runtime availability is restored automatically after
 successful reconnection and firmware readiness.
@@ -920,11 +952,15 @@ To isolate a particular runtime regression:
 & .\studio\.venv\Scripts\python.exe -m pytest -c studio/pytest.ini studio/tests/test_runtime_integration.py -v
 ```
 
-The accepted Studio v0.1.0 baseline is 338 passing
-automated tests.
+The historical Phase 04 Studio v0.1.0 baseline
+consists of 338 passing automated tests.
 
-The final Core and Studio regressions recorded
+The final Phase 04 Core and Studio regressions recorded
 1018 passing tests with zero failures.
+
+The subsequent Phase 05 cumulative regression
+recorded 794 Studio tests and 680 Core tests,
+for a combined baseline of 1474 passing tests.
 
 All 21 final physical acceptance checks were approved
 by the maintainer.
@@ -941,6 +977,1092 @@ for complete verification evidence.
 - [Studio Profiles](studio-profiles.md)
 - [Studio Device Integration](studio-device.md)
 - [Studio Runtime](studio-runtime.md)
+
+---
+
+## Studio Troubleshooting — Phase 05
+
+Phase 05 introduced persistent application preferences,
+autonomous desktop operation, automatic device recovery,
+standalone packaging and Windows installation.
+
+These features introduce diagnostic conditions that
+differ from the original source-based Studio environment.
+
+---
+
+### 1. Identify the execution mode
+
+Before investigating an application problem, determine
+which execution mode is being used.
+
+| Execution mode | Entry point | Python installation required |
+| :--- | :--- | :---: |
+| Core CLI | `core/main.py` | Yes |
+| Studio source | `studio/main.py` | Yes |
+| Standalone Studio | `POIDE Deck Studio.exe` | No |
+| Installed Studio | `POIDE Deck Studio.exe` | No |
+
+The standalone and installed applications include
+the required Python and Qt runtime resources.
+
+Installing Python does not normally resolve missing
+resources in a damaged packaged distribution.
+
+Do not start Core CLI while Studio is using the same
+physical serial device.
+
+---
+
+### 2. Studio appears to start but no window is displayed
+
+**Possible causes:**
+
+- Start-in-background preference is enabled.
+- Studio is already running in the background.
+- The main window is hidden in the system tray.
+- An existing application instance is being activated.
+- Application initialization failed.
+
+**Diagnostic procedure:**
+
+1. Inspect the Windows notification area.
+2. Expand the hidden system tray icons.
+3. Locate the POIDE Deck Studio icon.
+4. Restore Studio using its tray interaction.
+5. If necessary, launch Studio again to activate
+   the existing application instance.
+6. Inspect Task Manager if no window or tray icon appears.
+
+A hidden window does not necessarily indicate
+an application startup failure.
+
+When background startup is enabled, the application
+can continue handling physical device actions
+without displaying its main window.
+
+---
+
+### 3. Closing Studio does not terminate the application
+
+This is expected when native system tray integration
+and background operation are available.
+
+Closing the main window normally hides Studio
+instead of terminating its runtime.
+
+To exit completely:
+
+1. Locate the POIDE icon in the system tray.
+2. Select the explicit application exit action.
+3. Resolve any unsaved-profile confirmation.
+4. Wait for the application to finish shutting down.
+
+A complete exit releases the serial connection
+and terminates the background execution workers.
+
+Do not use Task Manager to force termination unless
+the application is genuinely unresponsive.
+
+Forced termination may prevent normal profile
+and resource cleanup.
+
+See [Background Operation](studio-background.md).
+
+---
+
+### 4. Launching Studio does not create a second window
+
+Studio intentionally enforces a single application instance.
+
+Launching another instance normally activates the
+already running application.
+
+This behavior applies to the supported source,
+standalone and installed execution modes.
+
+If the wrong distribution appears to be running:
+
+1. Restore the existing Studio instance.
+2. Save any unsaved profile changes.
+3. Exit Studio completely through the system tray.
+4. Launch the desired executable.
+5. Inspect the executable location if necessary.
+
+Running a new standalone build while the installed
+application remains active may activate the installed
+instance instead of starting the new build.
+
+Avoid interpreting this behavior as a packaging failure.
+
+---
+
+### 5. The settings dialog cannot save preferences
+
+Application preferences are stored separately
+from the installed application directory.
+
+The default settings location is:
+
+```text
+%LOCALAPPDATA%\POIDE\POIDE Deck Studio\settings.json
+```
+
+Inspect the settings directory using PowerShell:
+
+```powershell
+$settingsDirectory = Join-Path `
+    $env:LOCALAPPDATA "POIDE\POIDE Deck Studio"
+
+Get-Item -LiteralPath $settingsDirectory
+
+Get-ChildItem -LiteralPath $settingsDirectory
+```
+
+Possible causes include:
+
+- Invalid preference values.
+- An unavailable application data directory.
+- Insufficient filesystem permissions.
+- Failure to create or replace the settings file.
+- Windows startup registration failure.
+- External modification of the settings file.
+
+Review the error reported by the settings dialog.
+
+Do not modify registry entries or persistent settings
+while a preference operation is in progress.
+
+---
+
+### 6. Application settings contain invalid JSON
+
+First exit Studio completely.
+
+Inspect the current preferences:
+
+```powershell
+$settings = Join-Path `
+    $env:LOCALAPPDATA "POIDE\POIDE Deck Studio\settings.json"
+
+Get-Content -LiteralPath $settings -Raw -Encoding UTF8
+```
+
+Perform a preliminary JSON parsing check:
+
+```powershell
+Get-Content -LiteralPath $settings -Raw -Encoding UTF8 |
+    ConvertFrom-Json -ErrorAction Stop
+```
+
+Successful JSON parsing does not establish
+application-specific schema validity.
+
+Studio additionally validates schema version,
+field types and accepted preference values.
+
+When recovery is required, preserve the existing file
+before resetting application preferences.
+
+```powershell
+$backup = "$settings.backup-$(Get-Date -Format yyyyMMdd-HHmmss)"
+
+Copy-Item -LiteralPath $settings -Destination $backup
+```
+
+Prefer the application's Restore Defaults operation
+when the settings interface is available.
+
+Do not delete personal profile JSON files merely
+because application preferences are invalid.
+
+Application settings and action profiles have
+different responsibilities and schemas.
+
+---
+
+### 7. A preference change does not take effect
+
+The graphical settings dialog uses staged editing.
+
+Changes remain provisional until Save succeeds.
+
+Check whether:
+
+- Save was selected instead of Cancel.
+- A validation or persistence error was reported.
+- The selected preference is applied at startup.
+- Studio was terminated and started again when necessary.
+- An existing instance was activated instead of restarted.
+
+Automatic startup profile recovery and background startup
+are evaluated when Studio initializes.
+
+Changing these preferences does not necessarily
+reinitialize the current session.
+
+See [Application Settings](studio-settings.md).
+
+---
+
+### 8. Startup profile recovery fails
+
+Studio supports three startup profile modes:
+
+| Mode | Expected startup behavior |
+| :--- | :--- |
+| Empty | Start without recovering a persistent profile |
+| Last used | Recover the remembered profile when available |
+| Default | Recover the selected default profile |
+
+Possible failure conditions include:
+
+- The selected JSON file was moved.
+- The file was renamed or deleted.
+- The stored path is invalid.
+- The file is inaccessible.
+- The profile contains invalid configuration data.
+
+Inspect the relevant preferences:
+
+```powershell
+$settingsPath = Join-Path `
+    $env:LOCALAPPDATA "POIDE\POIDE Deck Studio\settings.json"
+
+$preferences = Get-Content `
+    -LiteralPath $settingsPath `
+    -Raw -Encoding UTF8 | ConvertFrom-Json
+
+$preferences | Select-Object `
+    profile_mode,
+    default_profile_path,
+    last_profile_path
+```
+
+If a stored profile path is no longer valid,
+select a valid local profile in Studio Settings.
+
+Alternatively, select the empty startup profile mode.
+
+A failed startup profile recovery prevents
+automatic startup connection.
+
+This behavior avoids initializing an unintended
+automation session.
+
+---
+
+### 9. A default profile cannot be selected
+
+The native profile selector requires:
+
+- A local file.
+- An absolute filesystem path.
+- An existing regular file.
+- A JSON file extension.
+
+Remote URLs, directories, missing files and
+unsupported file extensions are rejected.
+
+The profile selector does not modify the selected file.
+
+Selecting a profile path does not guarantee that
+the selected JSON document contains valid action data.
+
+Complete profile validation occurs when the
+profile is loaded.
+
+---
+
+### 10. Studio does not connect automatically
+
+Check the following:
+
+1. Automatic connection is enabled.
+2. Application settings were loaded successfully.
+3. Startup profile recovery completed successfully.
+4. The ESP32 is physically connected.
+5. The USB cable supports data communication.
+6. The corresponding USB serial driver is available.
+7. A compatible device is discoverable.
+8. Another application is not holding the serial port.
+
+Studio may require manual selection when several
+compatible devices are present and no unambiguous
+preferred device can be identified.
+
+Use the serial port selector and connect manually
+when automatic selection cannot be performed safely.
+
+See [Automatic Device Connection](device-connection.md).
+
+---
+
+### 11. The preferred COM port has changed
+
+Windows can assign a different COM port after
+hardware relocation or reconnection.
+
+Studio stores both the preferred port and
+persistent USB identification metadata.
+
+Inspect the preferences:
+
+```powershell
+$preferences = Get-Content `
+    "$env:LOCALAPPDATA\POIDE\POIDE Deck Studio\settings.json" `
+    -Raw -Encoding UTF8 | ConvertFrom-Json
+
+$preferences | Select-Object `
+    preferred_port,
+    preferred_device_id,
+    auto_connect,
+    auto_reconnect
+```
+
+A recorded device identity may resemble:
+
+```text
+10C4:EA60:0001
+```
+
+This representation combines USB vendor identifier,
+product identifier and serial number.
+
+The example is not a universal device identity.
+
+Studio can recover a recognizable preferred device
+after serial port reassignment.
+
+When firmware readiness is achieved, the recovered
+device information can be persisted.
+
+If device identity is missing or ambiguous, use
+manual device selection.
+
+---
+
+### 12. Automatic reconnection does not occur
+
+Automatic reconnection is independent of
+automatic startup connection.
+
+Enabling one preference does not enable the other.
+
+Possible reasons for an absent recovery attempt:
+
+- Automatic reconnection is disabled.
+- The connection was intentionally closed.
+- The preferred USB identity is unavailable.
+- Several devices share an ambiguous identity.
+- The compatible device is not discoverable.
+- Studio is shutting down.
+- Recovery was cancelled by a preference change.
+
+Recovery uses progressive retry intervals.
+
+An immediate successful connection should not be
+expected while the device remains unavailable.
+
+If automatic recovery cannot proceed safely:
+
+1. Reconnect the ESP32.
+2. Refresh the available serial ports.
+3. Select the appropriate compatible device.
+4. Establish a manual connection.
+5. Wait for firmware readiness.
+
+---
+
+### 13. Studio repeatedly attempts to reconnect
+
+Repeated attempts may occur when the preferred
+device cannot establish a usable connection.
+
+Possible causes include:
+
+- An unstable USB cable.
+- Intermittent USB power.
+- Serial port contention.
+- Driver problems.
+- Firmware repeatedly restarting.
+- Failure to reach the expected Ready state.
+
+Disconnect intentionally through Studio if
+recovery attempts must be stopped.
+
+Automatic recovery can also be disabled
+from the application preferences.
+
+Do not repeatedly reset or reconnect the physical
+device without allowing the current connection
+attempt to complete.
+
+---
+
+### 14. The serial connection opens but actions do not execute
+
+A successfully opened serial port does not
+necessarily mean the device is ready.
+
+Inspect the firmware state and event log.
+
+The expected functional sequence includes:
+
+```text
+Serial connection established
+Firmware version received
+Physical page received
+System status: READY
+```
+
+This is a conceptual sequence, not an exact
+transcription of the application log.
+
+The ESP32 may emit bootloader or diagnostic
+messages immediately after serial connection.
+
+Such messages can appear as unknown events
+without indicating a connection failure.
+
+Wait for firmware readiness before testing actions.
+
+Also verify:
+
+- The intended profile is active.
+- The physical action identifier is assigned.
+- The action configuration is valid.
+- Runtime execution is enabled.
+- The correct application window has keyboard focus.
+
+---
+
+### 15. Studio does not start automatically with Windows
+
+Check the Start with Windows preference.
+
+Verify whether Windows has registered Studio
+as a startup application.
+
+The application uses the per-user Run registry key.
+
+```powershell
+Get-ItemProperty `
+    -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" `
+    -Name "POIDE Deck Studio" `
+    -ErrorAction SilentlyContinue
+```
+
+The registration should reference the intended
+source or installed application entry point.
+
+Also inspect the Startup Apps section
+of Windows Task Manager.
+
+A registered startup command may still be disabled
+through Windows startup management.
+
+Avoid manually creating duplicate startup entries.
+
+Use Studio Settings to manage registration
+whenever possible.
+
+---
+
+### 16. A console window appears during Windows startup
+
+Source-based registration is expected to use
+the windowless `pythonw.exe` entry point.
+
+Installed and standalone execution use the
+windowed Studio executable.
+
+If an additional console appears:
+
+- Inspect the registered startup command.
+- Confirm that the intended entry point is registered.
+- Verify that unrelated scripts or shortcuts are not
+  starting another copy of the application.
+- Disable and re-enable startup through Studio Settings
+  when the existing registration needs correction.
+
+---
+
+### 17. Windows startup registration references development files
+
+Installing Studio can migrate an existing startup
+registration to the installed executable.
+
+Inspect the startup value using the registry
+diagnostic procedure above.
+
+A source-based command may contain:
+
+```text
+pythonw.exe ...\studio\main.py
+```
+
+An installed command should reference the
+installed `POIDE Deck Studio.exe`.
+
+If an existing registration was not migrated,
+verify the intended installed instance is running
+and manage the startup preference from that instance.
+
+Do not delete source development files until any
+registration referencing those files has been corrected.
+
+---
+
+### 18. Windows startup preference cannot be changed
+
+Windows startup integration modifies a per-user
+registry value and persistent application preferences.
+
+Possible failure conditions include:
+
+- Registry access restrictions.
+- Windows administrative policies.
+- An unavailable settings directory.
+- Failure to persist the updated preferences.
+
+The settings controller coordinates registration
+and preference persistence.
+
+If preference persistence fails after changing
+startup registration, the controller attempts
+to restore the previous registration state.
+
+Review the reported error before retrying.
+
+Do not disable Windows security controls
+to resolve a registry access failure.
+
+---
+
+### 19. A standalone executable does not start
+
+Verify that the complete one-directory
+distribution is present.
+
+The expected structure is:
+
+```text
+POIDE Deck Studio/
+    POIDE Deck Studio.exe
+    _internal/
+        assets/
+        studio/
+        PySide6/
+        licenses/
+        ...
+```
+
+The executable is not designed to operate
+independently of its internal resource directory.
+
+Possible causes include:
+
+- Copying only the executable.
+- Missing internal DLLs or Python extensions.
+- Missing QML resources.
+- Incomplete extraction.
+- Security software quarantining a required file.
+- Unsupported operating system or architecture.
+
+Restore the complete distribution from a trusted
+artifact rather than downloading individual DLLs
+from unrelated websites.
+
+Do not install global Python packages to repair
+a frozen application distribution.
+
+---
+
+### 20. The packaged interface is incomplete
+
+Missing interface components may indicate
+an incomplete or damaged Qt runtime.
+
+Check for the main QML resource:
+
+```powershell
+$installation = Join-Path `
+    $env:LOCALAPPDATA "Programs\POIDE Deck Studio"
+
+Test-Path (
+    Join-Path $installation `
+        "_internal\studio\poide_studio\qml\Main.qml"
+)
+```
+
+For installations using a custom directory,
+substitute the corresponding installation path.
+
+Also verify the required Qt platform plugins
+and packaged QML modules.
+
+Do not mix DLLs or QML plugins from unrelated
+Qt versions.
+
+Reinstall or restore the complete compatible
+distribution when required.
+
+See [Standalone Distribution](distribution.md).
+
+---
+
+### 21. Institutional logos are missing
+
+Studio's packaged branding resources are located
+under the internal resource directory.
+
+```powershell
+$branding = Join-Path $installation "_internal\assets\branding"
+
+Test-Path (Join-Path $branding "logo-deck.png")
+
+Test-Path (Join-Path $branding "logo-poide.png")
+```
+
+Both checks should return True for the expected
+complete distribution.
+
+Source and packaged execution use different resource
+roots while retaining compatible relative QML paths.
+
+Missing files should be restored from the corresponding
+original distribution.
+
+---
+
+### 22. Studio reports rendering problems
+
+The optimized Windows distribution retains
+Direct3D-compatible Qt rendering resources.
+
+The legacy Mesa and LLVM software OpenGL renderer
+is intentionally excluded.
+
+For diagnostic execution, Direct3D 11 can be requested
+through the environment of the current PowerShell session:
+
+```powershell
+$exe = Join-Path $installation "POIDE Deck Studio.exe"
+
+$env:QSG_RHI_BACKEND = "d3d11"
+
+try {
+    Start-Process -FilePath $exe
+}
+finally {
+    Remove-Item Env:QSG_RHI_BACKEND `
+        -ErrorAction SilentlyContinue
+}
+```
+
+For a software rendering diagnostic using WARP:
+
+```powershell
+$env:QSG_RHI_BACKEND = "d3d11"
+$env:QSG_RHI_PREFER_SOFTWARE_RENDERER = "1"
+
+try {
+    Start-Process -FilePath $exe
+}
+finally {
+    Remove-Item Env:QSG_RHI_BACKEND `
+        -ErrorAction SilentlyContinue
+
+    Remove-Item Env:QSG_RHI_PREFER_SOFTWARE_RENDERER `
+        -ErrorAction SilentlyContinue
+}
+```
+
+Exit any existing Studio instance before each
+diagnostic launch.
+
+Otherwise single-instance activation may restore
+an existing process without applying the new
+rendering environment.
+
+Direct3D and WARP were verified during development.
+
+These results do not establish universal graphics
+hardware compatibility.
+
+---
+
+### 23. Windows reports an unknown publisher
+
+Project-generated executables currently do not
+include an Authenticode digital signature.
+
+Windows may therefore display publisher or
+reputation-based warnings.
+
+Inspect the artifact:
+
+```powershell
+Get-AuthenticodeSignature `
+    -FilePath ".\POIDE-Deck-Setup.exe" |
+    Format-List Status, StatusMessage
+```
+
+Verify its SHA256 digest:
+
+```powershell
+Get-FileHash `
+    -LiteralPath ".\POIDE-Deck-Setup.exe" `
+    -Algorithm SHA256
+```
+
+Compare the digest against the checksum published
+for that exact artifact.
+
+A matching checksum establishes file correspondence
+with the supplied reference.
+
+It does not provide independent publisher
+authentication or malware certification.
+
+Do not disable SmartScreen, Microsoft Defender
+or other security protections to install an
+unverified artifact.
+
+---
+
+### 24. Installation fails on Windows
+
+Verify the following:
+
+- The installer matches the supported architecture.
+- The downloaded file is complete.
+- The SHA256 digest matches its expected value.
+- The destination is accessible.
+- Sufficient storage is available.
+- Studio is not preventing replacement of program files.
+
+The installer is configured for per-user installation.
+
+Its default destination is:
+
+```text
+%LOCALAPPDATA%\Programs\POIDE Deck Studio
+```
+
+Administrative privileges are not normally required.
+
+Record the installer error before attempting
+another installation.
+
+Avoid manually deleting personal settings or
+profiles during installation troubleshooting.
+
+See [Windows Installer](windows-installer.md).
+
+---
+
+### 25. The installer cannot replace application files
+
+An existing Studio process may continue operating
+from the system tray after its main window closes.
+
+Before upgrading or reinstalling:
+
+1. Save the active profile.
+2. Exit Studio through the system tray.
+3. Confirm that the application has terminated.
+4. Retry the installation.
+
+Closing the graphical window alone is insufficient
+when background operation remains enabled.
+
+Do not manually replace DLLs while Studio
+is running.
+
+---
+
+### 26. Studio retains settings after reinstallation
+
+This behavior is intentional.
+
+Application preferences are stored outside
+the program installation directory.
+
+Personal profiles are also preserved when
+stored in separate user-controlled locations.
+
+Reinstalling Studio does not automatically
+restore application defaults.
+
+Use Restore Defaults from Studio Settings
+when a preference reset is explicitly intended.
+
+Back up important personal profiles before
+performing any destructive maintenance operation.
+
+---
+
+### 27. Startup registration remains after uninstallation
+
+The uninstaller removes an existing startup
+registration only when it corresponds to
+the installed executable.
+
+A registration associated with a development
+or another standalone execution environment
+may intentionally remain.
+
+Inspect its command before deciding whether
+it should be removed.
+
+Prefer managing registration through the
+corresponding Studio instance.
+
+Do not delete unrelated Windows startup entries.
+
+---
+
+### 28. No serial device is available on a new Windows installation
+
+The standalone Studio distribution includes
+its Python serial communication library.
+
+It does not replace the operating system's
+USB serial driver.
+
+Inspect Device Manager for:
+
+- Ports (COM & LPT).
+- Unrecognized USB devices.
+- Driver warning indicators.
+- The corresponding USB-to-UART bridge.
+
+A CP210x-based device may appear as:
+
+```text
+Silicon Labs CP210x USB to UART Bridge
+```
+
+Other compatible hardware revisions must be
+evaluated according to their actual USB components.
+
+Use the corresponding trusted hardware vendor
+driver when installation is required.
+
+Do not assume that installing Studio also
+installs a device driver.
+
+---
+
+### 29. The packaged application cannot execute keyboard actions
+
+The optimized distribution excludes optional
+PyAutoGUI dependencies that are unnecessary
+for the currently implemented keyboard actions.
+
+Keyboard press and hotkey execution were
+verified with the reduced dependency inventory.
+
+If keyboard actions fail:
+
+1. Confirm that firmware readiness was achieved.
+2. Verify the active profile and action assignment.
+3. Inspect the execution result in Studio.
+4. Confirm that the intended target window has focus.
+5. Check whether the PyAutoGUI failsafe was triggered.
+6. Check whether Windows privilege boundaries interfere
+   with interaction with the target application.
+
+Do not remove the PyAutoGUI failsafe to resolve
+an unrelated execution problem.
+
+---
+
+### 30. Build failures in the development environment
+
+This procedure applies to maintainers rebuilding Studio.
+
+It is not required for ordinary users of
+the installed application.
+
+Verify the development environment:
+
+```powershell
+& .\studio\.venv\Scripts\python.exe --version
+
+& .\studio\.venv\Scripts\python.exe -m pip check
+
+& .\studio\.venv\Scripts\python.exe -m PyInstaller --version
+```
+
+The recorded packaging environment used:
+
+| Component | Version |
+| :--- | :--- |
+| Python | 3.11.9 |
+| PySide6 | 6.12.1 |
+| PyInstaller | 6.22.3 |
+| PyInstaller hooks contrib | 2026.11 |
+| Inno Setup | 6.7.3 |
+
+Inspect the build specification and recorded
+build messages before modifying dependency exclusions.
+
+QML and native plugin exclusions must preserve
+the required interface and dialog functionality.
+
+A smaller distribution is not necessarily
+a correctly functioning distribution.
+
+---
+
+### 31. Inno Setup compiler cannot be located
+
+The compiler may be installed system-wide
+or within the current user's application directory.
+
+The following procedure locates the previously
+supported installation locations:
+
+```powershell
+$compiler = @(
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+    "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+) | Where-Object {
+    Test-Path $_
+} | Select-Object -First 1
+
+if (-not $compiler) {
+    throw "Inno Setup compiler not found."
+}
+
+Write-Host $compiler
+```
+
+The installer specification can be validated
+without generating output:
+
+```powershell
+& $compiler /O- .\installer\poide-deck.iss
+```
+
+The corresponding distribution and installer
+resources must be available.
+
+---
+
+### 32. License resources are missing from the distribution
+
+The packaged application includes collected
+third-party licensing materials under:
+
+```text
+_internal\licenses\
+```
+
+Important references include:
+
+- THIRD-PARTY-NOTICES.md
+- QT-LGPL-COMPLIANCE.md
+- Qt license texts and component attribution materials.
+- Python and other runtime license materials.
+- Upstream software bills of materials.
+
+Missing materials should be corrected at the
+distribution preparation level.
+
+The separate corresponding-source archive
+is intended to accompany applicable public
+binary distributions.
+
+See [Project Licensing](../LICENSING.md).
+
+---
+
+### 33. Windows Sandbox does not detect the physical ESP32
+
+Windows Sandbox was used to validate installation
+and application operation in an isolated environment.
+
+It was not used to establish physical USB
+communication compatibility.
+
+The recorded distribution checks covered
+offline installation, interface loading,
+preferences, profiles, background operation
+and uninstallation without a physical device.
+
+Physical ESP32 communication and automatic recovery
+were verified on the development host.
+
+An absent physical serial device inside the sandbox
+does not invalidate the recorded installation results.
+
+---
+
+### 34. Phase 05 diagnostic reference
+
+| Symptom | First diagnostic area |
+| :--- | :--- |
+| No visible Studio window | Background startup and system tray |
+| Studio appears already open | Single-instance activation |
+| Closing the window does not exit | Background application lifecycle |
+| Settings cannot be saved | Application data directory and validation |
+| Startup profile is missing | Stored profile path |
+| Device does not connect automatically | Startup recovery and device discovery |
+| Reconnection does not occur | Recovery preference and preferred USB identity |
+| Device connects but actions do not execute | Firmware readiness and active profile |
+| Startup with Windows fails | Per-user startup registration |
+| Installed executable does not start | Complete distribution and native dependencies |
+| QML interface is incomplete | Packaged Qt and QML resources |
+| Logos are missing | Branding resource directory |
+| Window rendering fails | Graphics runtime and rendering backend |
+| Unknown publisher warning | Artifact provenance and signature status |
+| Installer cannot replace files | Existing background process |
+| Preferences remain after uninstall | Intentional personal data preservation |
+
+---
+
+### 35. Recorded verification baseline
+
+The latest cumulative source-level regression
+recorded during Phase 05 contains:
+
+| Component | Passing tests |
+| :--- | ---: |
+| POIDE Deck Core | 680 |
+| POIDE Deck Studio | 794 |
+| **Combined** | **1474** |
+
+Distribution-specific manual acceptance recorded
+38 successful checks out of 38.
+
+These results represent the maintainer's
+recorded verification environment.
+
+They are not a guarantee of compatibility
+with every Windows installation or every
+physical hardware configuration.
+
+For complete evidence and verification boundaries:
+
+- [Testing and Quality Assurance](testing.md).
+- [Distribution Validation](distribution-validation.md).
+
+---
+
+### 36. Related Phase 05 documentation
+
+- [Background Operation](studio-background.md).
+- [Application Settings](studio-settings.md).
+- [Automatic Device Connection](device-connection.md).
+- [Standalone Distribution](distribution.md).
+- [Windows Installer](windows-installer.md).
+- [Distribution Validation](distribution-validation.md).
+- [Project Licensing](../LICENSING.md).
 
 ---
 
@@ -2094,7 +3216,7 @@ was interrupted.
 
 ### 13.4. Recovery limitations
 
-The current implementation does not provide:
+The Core CLI implementation does not provide:
 
 - Automatic reconnection.
 - Automatic device replacement.
@@ -4143,13 +5265,13 @@ of Core v0.1.0.
 | Profile application removes previous assignments | Complete replacement semantics |
 | JSON edits require restart | No automatic reload |
 | Multiple simultaneous actions are not supported | Synchronous execution |
-| No automatic reconnection | New session required after communication loss |
+| No automatic reconnection in Core CLI | Start a new Core session; Studio provides optional automatic recovery |
 | Applications remain open after Core stops | External process lifecycle is independent |
 | Browser SUCCESS does not verify page loading | No network or page-content verification |
 | Keyboard shortcuts depend on application focus | No automatic target-window management |
 | Core CLI has no graphical profile editor | Use Studio for visual profile editing |
 | No dynamic plugin installation | Explicit Python registration only |
-| No standalone installer | Source-based distribution |
+| Core CLI requires Python | Studio additionally provides standalone and installed execution |
 | Linux or macOS behavior may differ | Windows 11 is the validated platform |
 
 These limitations remain relevant
@@ -4446,6 +5568,12 @@ the [AI Usage Declaration](../AI-USAGE.md).
 | [Studio Profiles](studio-profiles.md) | Profile persistence and protection |
 | [Studio Device Integration](studio-device.md) | Serial communication and recovery |
 | [Studio Runtime](studio-runtime.md) | Action execution and queue behavior |
+| [Background Operation](studio-background.md) | System tray, instance activation and shutdown |
+| [Application Settings](studio-settings.md) | Persistent preferences and startup profiles |
+| [Automatic Device Connection](device-connection.md) | Automatic connection and recovery |
+| [Standalone Distribution](distribution.md) | Packaged resources and runtime dependencies |
+| [Windows Installer](windows-installer.md) | Installation and uninstallation procedures |
+| [Distribution Validation](distribution-validation.md) | Distribution verification and known limitations |
 | [Getting Started](getting-started.md) | Initial installation and assembly |
 | [Hardware Documentation](hardware.md) | Electrical connections and components |
 | [Firmware Documentation](firmware.md) | Embedded input and navigation behavior |

@@ -9,6 +9,273 @@ The format is based on
 
 ## [Unreleased]
 
+### Added
+
+#### Autonomous Desktop Operation
+
+- Native Windows system tray integration.
+- Background execution while the main application window is hidden.
+- System tray actions for restoring and exiting Studio.
+- System tray synchronization with device connection status.
+- Single-instance enforcement using local interprocess communication.
+- Activation and restoration of the existing application instance.
+- Controlled application shutdown with unsaved-profile protection.
+- Permanent automated tests for the application lifecycle.
+
+#### Application Settings and Session Persistence
+
+- Versioned application preferences using JSON schema version 1.
+- Dedicated application data directory independent of the installation.
+- Atomic persistence and validation of application preferences.
+- Graphical settings dialog integrated with the Studio toolbar.
+- Staged preference editing with Save, Cancel and Restore Defaults.
+- Startup profile selection with empty, last-used and default modes.
+- Native file selection for startup profiles.
+- Automatic recovery of persistent profiles during initialization.
+- Per-user Windows startup registration.
+- Optional startup in background mode without displaying the main window.
+- Support for source and packaged Windows startup commands.
+- Registry and preference persistence rollback on configuration failures.
+
+#### Automatic Device Connection and Recovery
+
+- Automatic connection to compatible serial devices.
+- Persistent USB device identification using VID, PID and serial number.
+- Preferred device and serial port persistence.
+- Safe handling of missing, unknown and ambiguous devices.
+- Automatic reconnection after unexpected connection loss.
+- Progressive reconnection intervals with bounded retry delays.
+- Device recovery following serial port reassignment.
+- Independent automatic connection and reconnection preferences.
+- Firmware Ready state verification before persisting device identity.
+- Recovery cancellation following intentional disconnection.
+- Shutdown protection against pending automatic connection attempts.
+
+#### Standalone Windows Distribution
+
+- PyInstaller 6.22.3 build specification.
+- Dedicated build dependency requirements.
+- One-directory Windows x64 application distribution.
+- Embedded Python runtime and required application dependencies.
+- Centralized source and packaged resource resolution.
+- Packaged QML interface and institutional branding resources.
+- Support for Core integration without a physical Core source directory.
+- Windowed executable without an additional console.
+- Windows executable version information and product metadata.
+- Standalone execution independent of the repository working directory.
+
+#### Windows Installer
+
+- Inno Setup 6.7.3 installer specification.
+- Permanent application identifier for installation lifecycle management.
+- Per-user installation without administrative privileges.
+- English and Spanish installer languages.
+- Custom POIDE installer icon and branded wizard images.
+- Project license presentation during installation.
+- Configurable destination directory.
+- Start Menu and optional desktop shortcuts.
+- Windows installed-application registration.
+- Automatic migration of existing Windows startup commands.
+- Ownership-aware cleanup of startup registration during uninstallation.
+- Preservation of personal profiles and application preferences.
+
+#### Distribution Licensing Materials
+
+- Third-party license and copyright notice collection.
+- Python, PySerial, PyAutoGUI, PyInstaller and OpenSSL license materials.
+- Inno Setup license documentation.
+- Qt LGPLv3 and GPLv3 license texts.
+- Upstream Qt component attribution files.
+- Qt for Python and Shiboken6 software bills of materials.
+- Third-party notices identifying bundled runtime components.
+- Qt LGPL documentation covering source availability,
+  compatible library replacement and application rebuild procedures.
+- Corresponding Qt, PySide6 and Shiboken6 source archive collection.
+- Separate third-party source package with SHA256 manifest.
+
+#### Technical Documentation
+
+- Background operation and application lifecycle documentation.
+- Application settings and session persistence documentation.
+- Automatic device connection and recovery documentation.
+- Standalone distribution and build documentation.
+- Windows installer documentation.
+- Distribution validation and optimization reference.
+- Updated Getting Started guide.
+- Updated English and Spanish project README files.
+- Updated project licensing documentation.
+
+### Changed
+
+- Studio now supports autonomous desktop operation independently
+  of the visibility of its main window.
+- Application preferences and personal profiles are stored
+  independently of packaged program resources.
+- Startup profile recovery is performed before automatic
+  device connection.
+- Windows startup integration supports both development
+  and installed application execution.
+- The Core bridge supports both source and frozen execution modes.
+- PyInstaller QML collection is restricted to required modules.
+- Qt Quick control styles and native dialog dependencies are retained.
+- Unused Qt modules and native plugins are excluded.
+- Optional Python dependencies not required by keyboard automation
+  are excluded from the distribution.
+- Third-party license resources are bundled with the application.
+- Windows executable metadata now identifies POIDE Deck Studio,
+  product version, publisher and copyright information.
+- Updated project development status to reflect completion
+  of the distribution and expansion phase.
+
+### Removed
+
+- Unnecessary Qt WebEngine dependencies from the optimized distribution.
+- Unused Qt Quick 3D, PDF, multimedia and virtual keyboard components.
+- Unused QML debugging plugins.
+- Optional PyAutoGUI dependencies not required by existing actions.
+- Legacy Mesa llvmpipe and LLVM software OpenGL renderer.
+
+Windows Direct3D 11 and WARP rendering remain supported.
+
+### Fixed
+
+- Corrected restoration of hidden and minimized Studio windows.
+- Prevented duplicate application instances across supported
+  execution modes.
+- Improved device recovery following unexpected disconnection.
+- Prevented automatic reconnection following intentional disconnection.
+- Prevented ambiguous device selection during automatic recovery.
+- Prevented automatic connection following failed startup recovery.
+- Corrected settings persistence behavior when Windows startup
+  registration fails.
+- Implemented startup registration rollback when preference
+  persistence fails.
+- Corrected application resource resolution outside the repository.
+- Preserved relative QML branding paths in packaged execution.
+- Corrected missing test imports during settings GUI validation.
+- Accommodated upstream attribution JSON containing unescaped
+  control characters without modifying the original source files.
+
+### Security
+
+- Automatic device recovery requires a recognizable preferred
+  USB identity.
+- Unrelated and ambiguous serial devices are not selected
+  during automatic reconnection.
+- Startup profile recovery rejects missing and invalid local paths.
+- Profile selection accepts existing local JSON files only.
+- Settings persistence uses validated application preferences.
+- Installer startup cleanup is restricted to registrations
+  associated with the installed executable.
+- SHA256 integrity verification is used for distribution artifacts
+  and third-party source archives.
+- Original third-party license materials are preserved byte-for-byte
+  in the standalone distribution.
+
+USB identification is not cryptographic device authentication.
+
+Project-generated executables remain unsigned.
+
+### Validation
+
+#### Automated Regression
+
+| Component | Passing tests |
+| :--- | ---: |
+| POIDE Deck Core | 680 |
+| POIDE Deck Studio | 794 |
+| **Combined baseline** | **1474** |
+
+- Studio regression completed in 50.29 seconds.
+- Core regression completed in 1.97 seconds.
+- Python dependency verification completed successfully.
+- Python source compilation completed successfully.
+- Git whitespace verification completed successfully.
+- Core and firmware production source code remained unchanged.
+
+#### Distribution Acceptance
+
+| Validation | Result |
+| :--- | :---: |
+| Original Windows Sandbox installation | 15/15 |
+| Minimal standalone distribution | 11/11 |
+| Direct3D and WARP rendering | 2/2 |
+| Optimized Windows Sandbox installation | 10/10 |
+| **Total** | **38/38** |
+
+Additional functional acceptance covered:
+
+- System tray operation and background action execution.
+- Single-instance activation.
+- Persistent application preferences.
+- Automatic startup with Windows.
+- Startup with the main window hidden.
+- Profile recovery.
+- Automatic device connection and reconnection.
+- Standalone execution outside the source repository.
+- Installer appearance, installation and uninstallation.
+- Preservation of personal application data.
+- Physical ESP32 communication and action execution
+  on the host computer.
+
+Windows Sandbox validation confirmed offline installation
+without a preinstalled Python development environment.
+
+Physical USB device communication was verified on the host
+computer, not inside Windows Sandbox.
+
+#### Distribution Optimization
+
+| Metric | Original | Optimized |
+| :--- | ---: | ---: |
+| Standalone distribution size | 427.54 MiB | 137.47 MiB |
+| Installer size | 115.32 MiB | 33.55 MiB |
+| Distribution files | 2987 | 2161 |
+| Installer compilation time | 80.24 s | 22.28 s |
+
+- Standalone distribution size reduced by approximately 67.85%.
+- Installer size reduced by approximately 70.91%.
+- Installer compilation time reduced by approximately 72.23%.
+- Required QML resources and branding assets preserved.
+- Existing action execution capabilities preserved.
+- Third-party license materials included in the optimized package.
+- Source archive package generated and integrity verified.
+
+### Compatibility
+
+- POIDE Deck Studio v0.1.0.
+- POIDE Deck Core v0.1.0.
+- POIDE Deck Firmware v0.4.
+- Python 3.11.9.
+- PySide6 and Qt 6.12.1.
+- Windows x64 distribution.
+- Existing JSON profile schema version 1.
+- Existing ESP32 hardware and serial communication protocol.
+
+No firmware modifications or Core production changes
+were required during this development phase.
+
+### Known Limitations
+
+- Windows 11 remains the validated desktop platform.
+- Linux and macOS distributions are not currently available.
+- Independent physical computer validation remains outstanding.
+- Windows Sandbox does not establish physical USB compatibility.
+- Compatible USB serial drivers must be available on the host.
+- Project-generated executables are not digitally signed.
+- Additional graphics hardware configurations require validation.
+
+### Release Preparation
+
+- Optimized Windows installer generated and functionally validated.
+- Standalone executable metadata and resource inventory verified.
+- Third-party licensing materials integrated into the distribution.
+- Corresponding Qt source materials collected for public distribution.
+- Final public distribution remains subject to verification
+  of applicable third-party redistribution requirements.
+- Final release artifacts and checksums must be generated
+  from the completed documentation and distribution configuration.
+
 ## [studio-v0.1.0] - 2026-12-09
 
 ### Added

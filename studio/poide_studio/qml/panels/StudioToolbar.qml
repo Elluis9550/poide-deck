@@ -9,6 +9,9 @@ Rectangle {
     property string studioVersion: ""
 
     signal actionRequested(string actionName)
+    signal settingsRequested()
+
+    property bool settingsAvailable: false
 
     objectName: "studioToolbar"
 
@@ -237,6 +240,77 @@ Rectangle {
                             horizontalAlignment: Text.AlignHCenter
                         }
                     }
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 34
+
+            color: toolbar.studioTheme.border
+        }
+
+        // ========================================
+        // APPLICATION SETTINGS
+        // ========================================
+
+        ToolButton {
+            id: settingsButton
+
+            objectName: "studioSettingsButton"
+
+            Layout.preferredWidth: 60
+            Layout.preferredHeight: 48
+
+            text: "Settings"
+
+            enabled: toolbar.settingsAvailable
+
+            hoverEnabled: true
+
+            padding: 3
+
+            onClicked: toolbar.settingsRequested()
+
+            background: Rectangle {
+                radius: toolbar.studioTheme.radiusSmall
+
+                color: settingsButton.down
+                    ? toolbar.studioTheme.selected
+                    : settingsButton.hovered
+                        ? toolbar.studioTheme.hover
+                        : "transparent"
+            }
+
+            contentItem: ColumnLayout {
+                spacing: 3
+
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+
+                    text: "\uE713"
+
+                    color: settingsButton.enabled
+                        ? toolbar.studioTheme.textPrimary
+                        : toolbar.studioTheme.textDisabled
+
+                    font.family: "Segoe MDL2 Assets"
+                    font.pixelSize: 19
+                }
+
+                Label {
+                    Layout.fillWidth: true
+
+                    text: "Settings"
+
+                    color: settingsButton.enabled
+                        ? toolbar.studioTheme.textPrimary
+                        : toolbar.studioTheme.textDisabled
+
+                    font.pixelSize: 11
+
+                    horizontalAlignment: Text.AlignHCenter
                 }
             }
         }

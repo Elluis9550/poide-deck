@@ -1,5 +1,5 @@
 
-# Getting Started with POIDE Deck
+# POIDE Deck — Getting Started
 
 <div align="center">
 
@@ -10,13 +10,17 @@
   <img src="https://img.shields.io/badge/Firmware-v0.4-C27850?style=for-the-badge">
   <img src="https://img.shields.io/badge/Core-v0.1.0-C38B68?style=for-the-badge">
   <img src="https://img.shields.io/badge/Studio-v0.1.0-C38B68?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Platform-Windows_11-E5BA99?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Platform-Windows_11_x64-E5BA99?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Distribution-Windows_Installer-C27850?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Regression_Tests-1474_Passed-2E7D32?style=for-the-badge">
 
   <p><strong>Build. Learn. Document. Share.</strong></p>
 
   <p>
     <a href="../README.md">Main Project</a> |
     <a href="../core/README.md">Core Documentation</a> |
+    <a href="studio.md">Studio Documentation</a> |
+    <a href="windows-installer.md">Windows Installer</a> |
     <a href="../README.es.md">Español</a>
   </p>
 
@@ -34,6 +38,16 @@ Welcome to POIDE Deck!
 This guide explains how to reproduce the Cardboard Edition
 hardware, upload the ESP32 firmware and configure desktop
 automation actions using Studio or the independent Core CLI.
+
+Studio is available as a standalone Windows application
+and as a conventional Windows installer.
+
+Regular Studio users do not need to configure a Python
+development environment when using a complete packaged
+distribution.
+
+Developers and contributors may continue to execute
+Studio and Core directly from the project source code.
 
 POIDE Deck combines a physical input controller with a
 Python-based desktop automation engine.
@@ -57,14 +71,22 @@ the physical device.
 | Firmware | v0.4 |
 | Desktop Core | v0.1.0 |
 | Configuration schema | Version 1 |
-| Validated platform | Windows 11 |
+| Validated platform | Windows 11 x64 |
 | Validated Python version | 3.11.9 |
+| Studio distribution | Standalone and Windows installer |
+| Application settings | JSON, schema version 1 |
+| Background operation | Supported |
+| Automatic device connection | Supported |
+| Automatic device recovery | Supported |
 | Graphical interface | Studio v0.1.0 |
 | Project status | Experimental, under active development |
 
 If you already have a functional POIDE Deck v0.4 device,
 proceed directly to [Install and Run Studio](#install-and-run-studio)
 or the independent Core installation section.
+
+Studio can also be installed, opened and used to prepare
+profiles without a connected physical device.
 
 ---
 
@@ -112,33 +134,92 @@ programmed POIDE Deck device.
 
 ### 1.3. Desktop software
 
+Desktop software requirements depend on the selected
+execution method.
+
+#### Installed or standalone Studio
+
+- Windows 11 x64, the validated Windows platform.
+- Complete POIDE Deck Studio distribution.
+- Available disk space for installation and application data.
+- Compatible USB serial drivers when using physical hardware.
+- A functional graphical desktop environment.
+
+The Windows installer includes the required Python,
+Qt, PySide6 and application runtime resources.
+
+Regular users do not need to install:
+
+- Python.
+- PySide6.
+- PyInstaller.
+- Inno Setup.
+- Git.
+- A Python virtual environment.
+
+The same runtime independence applies to the complete
+standalone application distribution.
+
+The physical POIDE Deck device is not required for
+application installation or profile editing.
+
+#### Source development and independent Core CLI
+
 - Windows 11.
 - Python 3.11.
 - Git, recommended for obtaining the source code.
 - PowerShell or another compatible terminal.
-- A text editor if you intend to modify JSON configurations manually.
+- A text editor for source code or manual configuration editing.
 
 POIDE Deck Core and Studio were validated using
-Python 3.11.9 on Windows 11. Studio uses PySide6 / Qt Quick 6.12.1.
+Python 3.11.9 on Windows 11.
 
-Linux and macOS compatibility have not been validated.
+Studio uses PySide6 / Qt Quick 6.12.1.
+
+Distribution generation additionally requires the
+documented packaging tools.
+
+Linux, macOS and native Windows ARM64 distributions
+have not been validated.
+
+For distribution architecture and build requirements,
+see [Windows Application Distribution](distribution.md).
 
 ### 1.4. Internet access
 
 Internet access may be required to:
 
+- Download a published application distribution.
 - Download the repository.
 - Install Arduino IDE and board packages.
-- Install Python dependencies.
+- Install Python development dependencies.
+- Obtain compatible USB serial drivers.
 - Execute actions involving online resources.
 
-Core communication, configuration management, local
-application launching and keyboard automation operate
-locally.
+Once the complete Windows installer has been obtained,
+application installation does not require Internet access.
+
+Offline installation and execution were validated
+within Windows Sandbox.
+
+Core communication, profile management, persistent
+application settings, local application launching and
+keyboard automation operate locally.
+
+Online actions remain subject to normal network
+connectivity requirements.
 
 ---
 
 ## 2. Obtain the Source Code
+
+This section is required for hardware reproduction,
+firmware development, source execution and contribution
+to the project.
+
+Users of an existing programmed POIDE Deck device may
+skip repository acquisition when installing Studio
+through its packaged Windows distribution.
 
 Open PowerShell and execute:
 
@@ -469,7 +550,140 @@ It is not a record of completed testing.
 
 ## Install and Run Studio
 
-Studio is the graphical alternative to the standalone Core CLI.
+<img align="right" src="../assets/mascot/deck-user.png"
+     width="160" alt="POIDE Deck user">
+
+Studio is the graphical desktop application for
+configuring and operating POIDE Deck.
+
+It integrates the Core automation engine directly
+and does not require a separate Core CLI process.
+
+Three execution methods are supported:
+
+| Execution method | Intended audience |
+| :--- | :--- |
+| Windows installer | Regular users |
+| Standalone distribution | Portable execution and distribution testing |
+| Source execution | Developers and contributors |
+
+The Windows installer is the recommended installation
+method for regular users when an appropriate release
+artifact is available.
+
+<br clear="all">
+
+### Install Studio using the Windows installer
+
+The Windows installation artifact is named:
+
+```text
+POIDE-Deck-Setup.exe
+```
+
+Published application releases and their associated
+verification information are made available through
+the project release repository:
+
+https://github.com/Elluis9550/poide-deck/releases
+
+Only use artifacts corresponding to an actual published
+release or an explicitly identified trusted test build.
+
+A generated development or release candidate artifact
+does not automatically represent a published release.
+
+#### Verify the installation artifact
+
+Compare the downloaded installer's SHA-256 checksum
+with the corresponding checksum provided for that
+specific release artifact.
+
+```powershell
+Get-FileHash ".\POIDE-Deck-Setup.exe" -Algorithm SHA256
+```
+
+The current project distribution does not include
+a project-level Authenticode signature.
+
+Windows may display publisher verification or
+reputation-related warnings.
+
+Review the artifact origin and integrity before
+proceeding with installation.
+
+Do not execute an installer obtained from an
+unverified distribution source.
+
+#### Installation procedure
+
+1. Execute POIDE-Deck-Setup.exe.
+2. Select English or Spanish.
+3. Review the installation welcome screen.
+4. Review the project license.
+5. Select the desired installation directory.
+6. Optionally enable desktop shortcut creation.
+7. Confirm the installation configuration.
+8. Complete the installation process.
+9. Launch POIDE Deck Studio.
+
+The default installation directory is:
+
+```text
+%LOCALAPPDATA%\Programs\POIDE Deck Studio\
+```
+
+Studio uses a per-user installation model.
+
+Administrative privileges are not normally required
+for installation into the default directory.
+
+The installer creates a Start Menu shortcut and
+registers the application within Windows installed
+applications.
+
+Python and PySide6 do not need to be installed
+separately.
+
+Installation does not require Internet connectivity
+once the complete installer is available.
+
+For installer architecture, lifecycle management
+and detailed configuration, see:
+
+[Windows Installer](windows-installer.md).
+
+### Run the standalone distribution
+
+Studio may also be executed directly from the
+complete standalone application directory.
+
+The expected distribution structure is:
+
+```text
+POIDE Deck Studio/
+|-- POIDE Deck Studio.exe
+`-- _internal/
+```
+
+Keep the executable and the complete internal
+runtime directory together.
+
+Do not move or distribute the executable by itself.
+
+Launch:
+
+```text
+POIDE Deck Studio.exe
+```
+
+The standalone distribution does not require the
+project repository or a Python virtual environment.
+
+### Run Studio from source
+
+Source execution remains available for developers
+and contributors.
 
 From the repository root, with Python 3.11 installed:
 
@@ -482,7 +696,59 @@ py -3.11 -m venv studio/.venv
 ```
 
 Studio loads Core components directly from the repository.
+
 A separate Core process is not required.
+
+### First application startup
+
+On a clean installation, Studio starts with:
+
+- An empty initial profile.
+- Default application preferences.
+- Automatic Windows startup disabled.
+- Background startup disabled.
+- Automatic connection disabled.
+- Automatic reconnection disabled.
+
+Previously stored application preferences may be
+recovered when Studio is launched by the same
+Windows user.
+
+The main interface remains available even when
+no compatible physical device is connected.
+
+### Connect the physical device
+
+Connect the programmed ESP32 using a USB data cable.
+
+The current Cardboard Edition prototype uses a
+Silicon Labs CP210x USB-to-UART bridge.
+
+| Property | Value |
+| :--- | :--- |
+| USB vendor ID | 10C4 |
+| USB product ID | EA60 |
+| Communication rate | 115200 baud |
+
+Windows must expose the USB device as an accessible
+serial communication port.
+
+The Studio installer does not install USB serial
+drivers or upload firmware to the ESP32.
+
+If the required driver is unavailable, obtain the
+appropriate driver from the hardware manufacturer.
+
+Close Arduino Serial Monitor, Core CLI or other
+applications that may already be using the port.
+
+Refresh the Studio device list, select the appropriate
+COM port and click Connect.
+
+Wait until the firmware reaches the Ready state.
+
+A serial connection alone does not indicate that
+firmware initialization has completed.
 
 ### Configure and test your first action in Studio
 
@@ -506,6 +772,156 @@ Use the physical navigation switches to select the desired page.
 To manage profiles, configure other actions or troubleshoot Studio,
 consult the [Studio documentation](studio.md).
 
+### Configure application preferences
+
+Open Settings from the Studio toolbar.
+
+Application preferences include:
+
+| Preference | Purpose |
+| :--- | :--- |
+| Start with Windows | Launches Studio when the current Windows user signs in. |
+| Start in background | Starts Studio in the system tray when available. |
+| Automatic connection | Attempts to connect the appropriate device during startup. |
+| Automatic reconnection | Attempts recovery after unexpected disconnection. |
+| Startup profile | Determines which profile is loaded during initialization. |
+
+The startup profile may be configured to:
+
+- Start with an empty profile.
+- Restore the last remembered profile.
+- Restore an explicitly selected default profile.
+
+Select Save to apply the modified preferences.
+
+Cancel discards unapplied modifications.
+
+Application preferences are stored separately from
+personal profile files:
+
+```text
+%LOCALAPPDATA%\POIDE\POIDE Deck Studio\settings.json
+```
+
+The stored preferences may be shared between source,
+standalone and installed application executions
+within the same Windows user environment.
+
+For the complete settings reference, see:
+
+[Studio Application Settings](studio-settings.md).
+
+### Enable automatic device connection
+
+First establish a successful manual connection
+to the intended physical device.
+
+Wait until the firmware reaches Ready.
+
+Studio remembers the recognized communication
+port and persistent USB identity when available.
+
+Enable automatic connection through Settings.
+
+When Studio is restarted, it attempts to recognize
+the preferred physical device independently of its
+previous COM port assignment.
+
+An ambiguous or unavailable preferred device is
+not silently replaced with another device.
+
+Automatic startup connection is skipped if required
+application settings or startup profile recovery fails.
+
+### Enable automatic reconnection
+
+Automatic reconnection can be enabled independently
+of automatic startup connection.
+
+After an unexpected serial disconnection, Studio
+may schedule reconnection attempts using progressive
+retry intervals.
+
+Intentional disconnection suppresses automatic
+recovery until a subsequent eligible connection.
+
+Persistent USB identification is required for reliable
+identity-based device recovery.
+
+For the complete connection architecture, see:
+
+[Automatic Device Connection and Recovery](device-connection.md).
+
+### Use Studio in the background
+
+When the native system tray is available, closing
+the main window hides Studio instead of terminating
+the application.
+
+The physical device and action runtime remain
+operational while Studio is hidden.
+
+Use the tray icon to:
+
+- Restore the main Studio window.
+- Review device connection status.
+- Exit the application completely.
+
+Minimizing the application retains normal taskbar
+minimization behavior.
+
+Complete termination respects unsaved profile changes
+and releases the device communication port.
+
+Opening Studio again while an existing supported
+instance is running restores that instance rather
+than intentionally creating another runtime session.
+
+For additional information, see:
+
+[Studio Background Operation](studio-background.md).
+
+### Update or reinstall Studio
+
+Before replacing application installation files,
+exit Studio completely using the system tray.
+
+Execute the appropriate replacement installer.
+
+The application uses a stable installation identity
+and keeps personal preferences outside the normal
+installation payload.
+
+Existing startup registration may be migrated to
+the installed executable.
+
+No automatic application update service is currently
+provided.
+
+Maintain independent backups of important personal
+profiles before replacing application files.
+
+### Uninstall Studio
+
+Studio can be removed using:
+
+- Windows installed applications.
+- The Start Menu uninstall shortcut.
+- The generated application uninstaller.
+
+The standard uninstaller removes the application
+and installer-created Windows integration.
+
+The personal application settings directory and
+profiles stored outside the installation directory
+are preserved.
+
+An existing Windows startup entry is removed when
+it belongs to the installation being uninstalled.
+
+Uninstalling Studio does not upload or remove
+firmware from the physical ESP32 device.
+
 The following numbered sections describe the independent Core CLI
 workflow. Installing and running the CLI is not necessary to use Studio.
 
@@ -524,7 +940,15 @@ The current version is distributed as Python
 source code.
 
 Studio provides a graphical alternative to the independent Core CLI.
-Standalone application packaging and installation remain planned.
+
+Standalone Studio execution and native Windows installation
+are now implemented and functionally validated.
+
+The following instructions remain specific to the independent
+Core command-line application and its Python environment.
+
+Regular users of the packaged Studio application do not need
+to complete the Core CLI installation procedure.
 
 <br clear="all">
 
@@ -1340,6 +1764,69 @@ or performance benchmarking.
 
 ---
 
+## Phase 05 Distribution Regression Reference
+
+The Phase 03 Core regression results above are retained
+as historical validation evidence.
+
+The subsequent Studio distribution phase established
+the following recorded regression baseline:
+
+| Test suite | Passed | Failed |
+| :--- | ---: | ---: |
+| Studio | 794 | 0 |
+| Core | 680 | 0 |
+| Total | 1474 | 0 |
+
+Studio tests were executed from the Studio directory:
+
+```powershell
+Push-Location .\studio
+
+try {
+    & .\.venv\Scripts\python.exe -m pytest -q
+}
+finally {
+    Pop-Location
+}
+```
+
+These commands assume that the Studio testing environment
+and its development dependencies have already been prepared.
+
+The recorded Studio execution completed in 50.29 seconds.
+
+The corresponding Core regression completed in 1.97 seconds.
+
+Distribution validation was performed separately:
+
+| Acceptance group | Result |
+| :--- | ---: |
+| Original Windows Sandbox installation | 15/15 |
+| Minimal standalone distribution | 11/11 |
+| Graphics rendering compatibility | 2/2 |
+| Optimized Windows Sandbox installation | 10/10 |
+| Total | 38/38 |
+
+The optimized installer was reduced from 115.32 MiB
+to 33.55 MiB.
+
+These measurements describe the recorded development
+and release-candidate artifacts.
+
+The final publication artifact may differ after
+additional release preparation.
+
+The results establish technical acceptance within
+the documented validation scope.
+
+For detailed evidence, limitations and artifact
+identification, see:
+
+[Distribution Validation](distribution-validation.md).
+
+---
+
 ## 19. Mount the Cardboard Edition
 
 After completing hardware and software testing,
@@ -1451,6 +1938,67 @@ not guarantee that the requested website loads.
 
 ---
 
+## Studio Installation and Runtime Troubleshooting
+
+### Windows installation
+
+| Symptom | Suggested check |
+| :--- | :--- |
+| Installer cannot be obtained | Verify that the intended release artifact is available. |
+| Unexpected installer checksum | Do not execute the artifact; verify the download source. |
+| Publisher verification warning | Review the trusted artifact source and signature status. |
+| Installation destination unavailable | Select a directory accessible to the current Windows user. |
+| Application cannot be updated | Exit the existing Studio instance completely. |
+| Application executable fails when moved | Verify that its complete internal runtime directory is present. |
+
+### Studio initialization
+
+| Symptom | Suggested check |
+| :--- | :--- |
+| No visible main window | Check whether Studio started in the system tray. |
+| Opening Studio activates another window | An existing primary instance may already be running. |
+| Profile is not restored | Review the startup profile mode and configured file path. |
+| Preferences cannot be loaded | Inspect the application settings file and reported errors. |
+| Settings do not change | Confirm that Save was selected successfully. |
+
+### Device connection and recovery
+
+| Symptom | Suggested check |
+| :--- | :--- |
+| No compatible device available | Check the USB cable, driver and USB device identifiers. |
+| Serial port access denied | Close Core CLI, Arduino Serial Monitor and competing serial applications. |
+| Device connected but not Ready | Wait for firmware initialization and inspect reported events. |
+| Automatic connection skipped | Review settings validity and startup profile recovery. |
+| Preferred device not selected | Verify its persistent USB identity and device availability. |
+| Multiple devices share one identity | Select the intended device manually. |
+| Device does not reconnect automatically | Review the automatic reconnection preference and connection state. |
+| Intentional disconnect does not recover | This is expected behavior; connect the device manually when required. |
+
+### Background operation
+
+| Symptom | Suggested check |
+| :--- | :--- |
+| Closing Studio does not terminate it | Use Exit from the system tray. |
+| Device continues executing actions while hidden | Background operation is active. |
+| Windows startup does not work | Review Studio Settings and the Windows startup registration. |
+| Windows starts an unexpected Studio version | Verify the executable referenced by the startup registration. |
+| Serial port remains occupied after closing the window | Exit Studio completely rather than hiding its window. |
+
+These troubleshooting procedures apply to Studio.
+
+The independent Core CLI retains its own connection
+and shutdown behavior.
+
+For further information, see:
+
+- [Troubleshooting](troubleshooting.md).
+- [Studio Application Settings](studio-settings.md).
+- [Studio Background Operation](studio-background.md).
+- [Automatic Device Connection and Recovery](device-connection.md).
+- [Windows Installer](windows-installer.md).
+
+---
+
 ## 21. Security and Responsible Usage
 
 POIDE Deck is capable of interacting with the
@@ -1488,28 +2036,74 @@ configuration encryption or execution sandboxing.
 
 ## 22. What Comes Next?
 
-POIDE Deck now combines the physical controller, ESP32 firmware,
+POIDE Deck combines the physical controller, ESP32 firmware,
 Core desktop automation engine and Studio graphical application.
 
 The firmware detects physical input and manages navigation.
+
 It does not directly emulate a USB keyboard.
 
 Desktop automation is performed on the host computer using Core,
 either through its independent CLI or through Studio.
 
-Studio provides visual action assignment, JSON profiles, live device
-status and automatic execution when the device is connected and ready.
+Studio provides visual action assignment, JSON profiles, live
+device status and automatic execution when the physical device
+is connected and ready.
 
-Studio v0.1.0 has successfully completed Phase 04 functional acceptance.
+### Current Development Status
 
-### Distribution and Expansion - Phase 05
+| Milestone | Status |
+| :--- | :--- |
+| Cardboard Edition hardware prototype | Implemented |
+| ESP32 firmware v0.4 | Implemented |
+| Core desktop automation engine v0.1.0 | Implemented |
+| Studio graphical application v0.1.0 | Implemented |
+| Native system tray integration | Implemented |
+| Background application operation | Implemented |
+| Persistent application preferences | Implemented |
+| Automatic startup profile recovery | Implemented |
+| Persistent USB device identification | Implemented |
+| Automatic connection and recovery | Implemented |
+| Windows startup integration | Implemented |
+| Standalone Windows packaging | Implemented |
+| Native Windows installer | Implemented |
+| Distribution optimization | Implemented |
+| Clean environment distribution validation | Passed |
+| Project-level code signing | Not implemented |
 
-- Desktop application packaging.
-- Installation and distribution.
-- Broader project-level automated testing.
-- Community feedback.
-- Additional built-in actions.
+### Distribution and Expansion — Phase 05
+
+The Windows distribution implementation has completed
+functional validation within the recorded development
+and Windows Sandbox environments.
+
+The optimized standalone distribution measures
+approximately 137.47 MiB.
+
+The optimized installer candidate measures
+approximately 33.55 MiB.
+
+Final release preparation remains separate from
+technical distribution acceptance.
+
+Publication artifacts must incorporate finalized
+licensing resources, corresponding source availability
+and appropriate distribution verification.
+
+### Future Development
+
+Potential future development areas include:
+
+- Additional built-in action implementations.
 - Further expansion of the action architecture.
+- Community feedback and independent validation.
+- Additional physical computer compatibility testing.
+- Future hardware revisions.
+- Improved distribution and release management.
+- Project-level executable signing.
+
+These areas describe potential development directions
+rather than functionality already available.
 
 ---
 
@@ -1520,12 +2114,21 @@ Studio v0.1.0 has successfully completed Phase 04 functional acceptance.
 | [Main Project](../README.md) | Project overview and roadmap |
 | [POIDE Deck Core](../core/README.md) | Desktop software reference |
 | [POIDE Deck Studio](studio.md) | Graphical installation, profiles and operation |
+| [Studio Background Operation](studio-background.md) | System tray integration and application lifecycle |
+| [Studio Application Settings](studio-settings.md) | Persistent preferences and startup configuration |
+| [Automatic Device Connection and Recovery](device-connection.md) | Persistent USB identity and automatic recovery |
+| [Windows Application Distribution](distribution.md) | Standalone packaging and runtime architecture |
+| [Windows Installer](windows-installer.md) | Installation, migration and uninstallation |
+| [Distribution Validation](distribution-validation.md) | Functional acceptance and artifact verification |
+| [Testing Reference](testing.md) | Automated regression and testing architecture |
 | [Hardware Documentation](hardware.md) | Hardware components and GPIO assignments |
 | [Firmware Documentation](firmware.md) | Firmware behavior and implementation |
 | [Serial Protocol](serial-protocol.md) | Device communication format |
 | [Changelog](../CHANGELOG.md) | Project development history |
 | [AI Usage Declaration](../AI-USAGE.md) | Transparency about AI-assisted development |
 | [Project Licensing](../LICENSING.md) | Licensing scope and conditions |
+| [Third-Party Notices](../licenses/THIRD-PARTY-NOTICES.md) | Distributed third-party component notices |
+| [Qt LGPL Compliance](../licenses/QT-LGPL-COMPLIANCE.md) | Source availability and library replacement information |
 | [Branding Policy](../BRANDING.md) | Project identity guidelines |
 
 Share reproducible observations, hardware improvements,

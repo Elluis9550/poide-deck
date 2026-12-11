@@ -11,13 +11,15 @@ from PySide6.QtCore import (
     Signal,
     Slot,
     QLockFile,
-    QStandardPaths,
 )
 
 from PySide6.QtNetwork import (
     QLocalServer,
     QLocalSocket,
 )
+
+
+from .application_paths import application_data_directory
 
 
 class SingleInstanceService(QObject):
@@ -34,16 +36,7 @@ class SingleInstanceService(QObject):
         super().__init__(parent)
 
         if lock_directory is None:
-            location = QStandardPaths.writableLocation(
-                QStandardPaths.StandardLocation.AppLocalDataLocation
-            )
-
-            if not location:
-                raise RuntimeError(
-                    "Application data directory unavailable."
-                )
-
-            lock_directory = Path(location)
+            lock_directory = application_data_directory()
 
         self._directory = Path(lock_directory).resolve()
 
